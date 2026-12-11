@@ -1,0 +1,7 @@
+/* The three Tailwind layers. The compiler replaces each line with real CSS:
+   base       = the browser reset ("preflight") that the CDN version also applied
+   components = (empty here)
+   utilities  = only the classes found in the files listed in tailwind.config.js */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

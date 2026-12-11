@@ -1,0 +1,3035 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-Step Reservation Form</title>
+    <style>
+.date-time-input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+    width: 200px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+#datePickerBackdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+#datePicker {
+    display: none;
+    position: fixed;
+    flex-direction: column;
+    align-items: center;
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 15px;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -20%);
+    z-index: 1001;
+    width: 340px;
+}
+
+#calendar {
+    margin-bottom: 10px;
+    width: 340px;
+}
+
+#calendarTable,
+.calendar-header,
+.time-picker,
+button[type=button] {
+    width: 100%;
+}
+
+
+#datePicker button[type=button] {
+    background: linear-gradient(to right, #10b981, #059669);
+    color: white;
+    border: none;
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    width: 100%;
+    margin-top: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+#datePicker button[type=button]:hover {
+    background: linear-gradient(to right, #059669, #047857);
+    transform: scale(1.03);
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+
+    align-items: center;
+
+}
+
+
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+}
+
+
+
+td,
+
+th {
+
+    padding: 10px;
+
+    text-align: center;
+
+    border: 1px solid #000;
+
+    cursor: pointer;
+
+}
+
+
+
+.time-picker {
+
+    display: flex;
+
+    justify-content: space-between;
+
+}
+
+
+
+.time-section {
+    flex: 1;
+    overflow-y: auto;
+    height: 200px;
+    align-items: center;
+    font-size: 30px;
+}
+
+
+
+.time-item {
+    padding: 8px;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+
+.selected {
+    background-color: #007bff;
+    color: #fff;
+}
+
+
+.form-container {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 90%;
+}
+
+
+
+.date-time-section {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+
+
+.date-time-container {
+    flex: 1;
+    margin-right: 10px;
+}
+
+
+
+.date-time-container:last-child {
+    margin-right: 0;
+}
+
+
+
+.form-container {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 90%;
+}
+
+td.disabled-date {
+  background-color: #fddede;
+  color: #a94442;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+input[type=number],
+input[type=text],
+select {
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+button {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-size: 16px;
+    margin: 5px;
+    border: none;
+    background-color: #007bff;
+    color: #fff;
+    border-radius: 5px;
+    width: 510px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button:focus {
+    outline: 0;
+
+}
+#languageSelector, #dataConsent, #termsConsent{
+    cursor: pointer;
+}
+
+  select,
+  select option {
+    cursor: pointer;
+  }
+  
+  /* Reset the global width */
+button {
+  width: auto;
+}
+
+/* Keep form step buttons full-width */
+.form-step button,
+#datePicker button[type=button] {
+  width: 100%;
+}
+
+/* Keep modal button responsive */
+#lengthRestrictionModal button {
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto;
+}
+
+/* Bike-rack reminder bubble: visible only while a vehicle-length dropdown is open.
+   Created and positioned by the bikeRackHint script. */
+#bikeRackHint {
+  display: none;
+  position: fixed;
+  z-index: 1100;               /* above the date picker backdrop (1000) */
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+#bikeRackHint.is-visible { display: block; }
+
+#bikeRackHint { width: max-content; }
+
+/* Speech-bubble tail (desktop placement). The bubble sits beside the select
+   because the native list opens directly above or below it. */
+#bikeRackHint.tail-left::after,
+#bikeRackHint.tail-right::after {
+  content: "";
+  position: absolute;
+  top: var(--tail-y, 50%);
+  margin-top: -8px;
+  border: 8px solid transparent;
+}
+#bikeRackHint.tail-left::after  { right: 100%; border-right-color: #1f2937; }  /* bubble is right of the select */
+#bikeRackHint.tail-right::after { left: 100%;  border-left-color:  #1f2937; }  /* bubble is left of the select */
+
+/* Narrow screens (phones, small windows): pinned to the top or bottom edge of
+   the screen, whichever side the picker is not expected to use. */
+#bikeRackHint.is-banner {
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+}
+#bikeRackHint.is-banner.is-banner-bottom {
+  top: auto;
+  bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+/* Touch devices: the OS draws the native picker full-screen, above anything the
+   page can show. A transparent button over each length select catches the tap
+   and opens the in-page bottom sheet below instead. Mouse devices are untouched. */
+.len-select-wrap { position: relative; }
+#vehicleLengthsContainer .len-tap-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  #vehicleLengthsContainer .len-tap-overlay { display: block; }
+}
+
+#lengthSheetBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.5);
+}
+#lengthSheetBackdrop.is-open { display: block; }
+#lengthSheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  max-height: 80dvh;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#lengthSheet .ls-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #1f2937;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.35;
+}
+#lengthSheet .ls-title { flex: 1; }
+#lengthSheet .ls-close {
+  width: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+}
+#lengthSheet .ls-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#lengthSheet .ls-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+  color: #111827;
+  font-size: 16px;
+  text-align: left;
+}
+#lengthSheet .ls-option[aria-selected="true"] { background: #eff6ff; font-weight: 600; }
+#lengthSheet .ls-radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #9ca3af;
+  border-radius: 50%;
+}
+#lengthSheet .ls-option[aria-selected="true"] .ls-radio {
+  border-color: #2563eb;
+  background: radial-gradient(#2563eb 45%, transparent 50%);
+}
+
+
+</style>
+    <!-- Tailwind compiled in advance (see build/README.md). It sits AFTER the <style> block above
+         on purpose: the old CDN script also injected its CSS last, so the cascade is unchanged. -->
+    <link rel="stylesheet" href="assets/tailwind.css" />
+  </head>
+  <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md flex flex-col items-center space-y-4">
+       <img src="logo.png" alt="Logo" class="w-24 h-auto mb-4 z-10">
+        
+    <div class="w-full max-w-md bg-white pt-14 p-6 rounded-2xl shadow-xl relative">
+        
+  <!-- Language Selector: positioned under header, out of the way -->
+  <div class="absolute top-2 right-2">
+  <select id="languageSelector" onchange="toggleLanguage()"
+    class="bg-white border border-gray-300 rounded-md px-2 py-1 text-sm font-medium shadow focus:outline-none">
+    <option value="en">🇬🇧 English</option>
+    <option value="it">🇮🇹 Italiano</option>
+    <option value="fr">🇫🇷 Français</option>
+    <option value="de">🇩🇪 Deutsch</option>
+    <option value="es">🇪🇸 Español</option>
+  </select>
+</div>
+
+  <!-- Title -->
+  <h1 class="text-2xl font-bold text-center text-gray-800 mb-6 mt-2">Reservation Form</h1>
+
+      <!-- Add before #formSteps -->
+<div id="configError" style="display:none;" class="p-4 bg-red-100 border border-red-300 text-red-700 rounded mb-4 text-center">
+  ⚠️ Failed to load reservation configuration. Please refresh or contact support.
+</div>
+
+<form id="reservationForm" method="POST" action="form_to_db.php"> 
+      <div id="formSteps">
+        <!-- STEP 1 -->
+        <div class="form-step space-y-4">
+          <div class="mb-4">
+            <label for="reservationId" class="block text-sm font-medium text-gray-700 mb-1">Reservation ID</label>
+            <input type="text" id="reservationId"  name="reservationId" readonly 
+              class="w-full px-4 py-2 border border-gray-300 rounded-xl bg-gray-100 text-gray-600 font-mono focus:outline-none" />
+          </div>
+
+          <div>
+  <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full name</label>
+  <input 
+    type="text" 
+    id="name" 
+    name="name" 
+    maxlength="30"
+    pattern="^[A-Za-z\s]+$"
+    title="Name must contain only letters and spaces, up to 30 characters"
+    class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" 
+    placeholder="e.g. John Smith"
+    required
+  />
+</div>
+
+
+          <div>
+  <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+  <div class="flex gap-2">
+    <select id="countryCode" name="countryCode" 
+      class="w-1/3 px-3 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white cursor-pointer">
+<option value="+39">🇮🇹 Italy +39</option>
+<option value="+30">🇬🇷 Greece +30</option>
+<option value="+31">🇳🇱 Netherlands +31</option>
+<option value="+32">🇧🇪 Belgium +32</option>
+<option value="+33">🇫🇷 France +33</option>
+<option value="+34">🇪🇸 Spain +34</option>
+<option value="+36">🇭🇺 Hungary +36</option>
+<option value="+40">🇷🇴 Romania +40</option>
+<option value="+41">🇨🇭 Switzerland +41</option>
+<option value="+43">🇦🇹 Austria +43</option>
+<option value="+44">🇬🇧 United Kingdom +44</option>
+<option value="+45">🇩🇰 Denmark +45</option>
+<option value="+46">🇸🇪 Sweden +46</option>
+<option value="+47">🇳🇴 Norway +47</option>
+<option value="+48">🇵🇱 Poland +48</option>
+<option value="+49">🇩🇪 Germany +49</option>
+<option value="+351">🇵🇹 Portugal +351</option>
+<option value="+352">🇱🇺 Luxembourg +352</option>
+<option value="+353">🇮🇪 Ireland +353</option>
+<option value="+354">🇮🇸 Iceland +354</option>
+<option value="+356">🇲🇹 Malta +356</option>
+<option value="+357">🇨🇾 Cyprus +357</option>
+<option value="+358">🇫🇮 Finland +358</option>
+<option value="+359">🇧🇬 Bulgaria +359</option>
+<option value="+370">🇱🇹 Lithuania +370</option>
+<option value="+371">🇱🇻 Latvia +371</option>
+<option value="+372">🇪🇪 Estonia +372</option>
+<option value="+373">🇲🇩 Moldova +373</option>
+<option value="+380">🇺🇦 Ukraine +380</option>
+<option value="+385">🇭🇷 Croatia +385</option>
+<option value="+386">🇸🇮 Slovenia +386</option>
+<option value="+420">🇨🇿 Czech Republic +420</option>
+<option value="+421">🇸🇰 Slovakia +421</option>
+<option value="+995">🇬🇪 Georgia +995</option>
+<option value="other">OTHER</option>
+    </select>
+
+    <input 
+  type="tel" 
+  id="phone" 
+  name="phone" 
+  maxlength="20"
+  pattern="^[\d\+\-]+$"
+  title="Phone number can contain only digits, '+' and '-'"
+  class="w-2/3 px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+  placeholder="e.g. 234-567-8901" 
+  required
+/>
+  </div>
+</div>
+
+<div>
+  <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+  <input 
+  type="email" 
+  id="email" 
+  name="email" 
+  maxlength="50"
+  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+  title="Enter a valid email address using letters, numbers, '.', '-', '_', and '@'"
+  class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+  placeholder="e.g. yourname@example.com"
+  required
+/>
+</div>
+
+          <div class="flex justify-end pt-2">
+            <button type="button" data-next
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-xl transition duration-150">
+              Next
+            </button>
+          </div>
+        </div>
+
+    <!-- STEP 2 -->
+        <div class="form-step space-y-4 hidden">
+          <div>
+            <label for="vehicleType" class="block text-sm font-medium text-gray-700 mb-1">Type of Vehicle</label>
+            <select id="vehicleType" name="vehicleType" 
+              class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" required>
+              <option value="" disabled selected hidden>Select vehicle type</option>
+              <option value="Camper/Van">Camper/Van</option>
+              <option value="Caravan">Caravan</option>
+            </select>
+          </div>
+
+           <!-- Caravan Confirmation -->
+        <div id="caravanConfirmation" class="hidden bg-red-50 p-4 rounded-xl border border-red-300">
+          <label class="flex items-start gap-2 text-sm text-red-700 font-medium">
+            <input type="checkbox" name="caravanConsent" id="caravanConsent" required/>
+            <span>I confirm contacting the reception before asking for availability for my caravan and I have written proof of it. I understand that without it my reservation might get canceled with no right to a refund.</span>
+          </label>
+        </div>
+
+      <div>
+  <label for="vehicleCount" class="block text-sm font-medium text-gray-700 mb-1">Number of Vehicles</label>
+  <select id="vehicleCount" name="vehicleCount" onchange="updateVehicleFields()" 
+    class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer" required>
+    <option value="" disabled selected hidden>Select number of vehicles</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+  </select>
+</div>
+
+<div id="vehicleLengthsContainer" class="space-y-4 mt-4"></div>
+          <div class="flex justify-between gap-4 pt-2">
+            <button type="button" data-prev
+              class="w-1/2 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 rounded-xl transition duration-150">
+              Back
+            </button>
+            <button type="button" data-next
+              class="w-1/2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-xl transition duration-150">
+              Next
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="form-step space-y-4 hidden">
+            <div>
+                <div id="electricityContainer" class="space-y-4"></div>
+            </div>
+
+        <!-- Appliance Calculator -->
+<div class="bg-gray-50 p-4 rounded-xl shadow-inner border">
+  <h3 class="text-md font-semibold mb-3">Electricity Calculator</h3>
+  <ul id="appliance-list" class="space-y-3"></ul>
+  <div class="pt-4 text-sm text-gray-700">
+    <p><strong>Total Watts:</strong> <span id="total-watts">0</span> W</p>
+    <p><strong>Total Amperes:</strong> <span id="total-amps">0</span> A (at 230V)</p>
+  </div>
+</div>
+
+          <div class="flex justify-between gap-4 pt-2">
+            <button type="button" data-prev
+              class="w-1/2 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 rounded-xl transition duration-150">
+              Back
+            </button>
+            <button type="button" data-next
+              class="w-1/2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-xl transition duration-150">
+              Next
+            </button>
+          </div>
+        </div>
+
+<!-- STEP 4 -->
+<div class="form-step space-y-4 hidden">
+  <div id="datePickerBackdrop"></div>
+  <div class="form-section date-time-section">
+    <div class="date-time-container">
+      <label for="arrivalDateTime">Arrival Date and Time:</label>
+      <input type="text" id="arrivalDateTime" name="arrivalDateTime" class="date-time-input" readonly="readonly" required>
+    </div>
+    <div class="date-time-container">
+      <label for="departureDateTime">Departure Date and Time:</label>
+      <input type="text" id="departureDateTime" class="date-time-input" name="departureDateTime" readonly="readonly" required>
+    </div>
+  </div>
+  
+  <div class="form-section total-charge-section">
+    <div class="total-charge-container">
+      <p id="reservationFeeNote" class="text-sm text-gray-700 font-medium mb-2">Overall reservation fee: €0.50</p>
+      <label for="totalCharge">Total Charge:</label>
+      <input type="text" id="totalCharge" class="bg-gray-100 border border-gray-300 rounded-lg px-4 py-2 w-full text-gray-700 cursor-not-allowed" name="totalCharge" readonly value="€0.00">
+    </div>
+<div class="form-section data-consent-section">
+  <label class="flex items-start gap-2 text-sm text-gray-700 font-medium">
+    <input type="checkbox" name="dataConsent" id="dataConsent" required
+      class="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500" />
+    <span>
+      I have read the privacy policy
+      <a href="https://www.example.com/reservations/main/v112026.html" target="_blank" class="text-blue-600 underline hover:text-blue-800">
+        (v. 112026)
+      </a>.
+    </span>
+  </label>
+</div>
+
+<!-- Facility rules (regolamento) acceptance: required before payment -->
+<div class="form-section terms-consent-section">
+  <label class="flex items-start gap-2 text-sm text-gray-700 font-medium">
+    <input type="checkbox" name="termsConsent" id="termsConsent" required
+      class="mt-1 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500" />
+    <span id="termsConsentText">
+      I have read and accept the facility rules
+      <a href="https://www.example.com/reservations/main/regolamento_112026.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">
+        (v. 112026)
+      </a>.
+    </span>
+  </label>
+</div>
+  </div>
+
+  <div class="flex justify-between gap-4 pt-2">
+    <button type="button" data-prev
+      class="w-1/2 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 rounded-xl transition duration-150">
+      Back
+    </button>
+    <button type="button" onclick="handleReservationAndCheckout()" class="w-1/2 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-xl transition duration-150">
+  Go to the payment
+</button>
+</div>
+</div>
+</div>
+</form>
+
+<div id="datePicker">
+    <div class="calendar-header">
+      <button onclick="changeMonth(-1)">&lt;</button>
+      <span id="currentMonthYear"></span>
+      <button onclick="changeMonth(1)">&gt;</button>
+    </div>
+   <table id="calendarTable">
+      <tbody id="calendarBody"></tbody>
+    </table>
+    <div id="timePickerContainer" class="time-picker">
+  <div class="time-section" id="hourPicker"></div>
+  <div class="time-section" id="minutePicker"></div>
+</div>
+    <button type="button">Done</button>
+
+  </div>
+</div>
+ </div>
+<script>
+const translations = {
+  en: {
+    reservationForm: "Reservation Form",
+    fullName: "Full name",
+    placeholderName: "e.g. John Smith",
+    phoneNumber: "Phone Number",
+    emailAddress: "Email Address",
+    placeholderEmail: "e.g. yourname@example.com",
+    vehicleType: "Type of Vehicle",
+    camperVan: "Camper/Van",
+    caravan: "Caravan",
+    caravanConsentText: "I confirm contacting the reception before asking for availability for my caravan and I have written proof of it. I understand that without it my reservation might get canceled with no right to a refund.",
+    numberOfVehicles: "Number of Vehicles",
+    selectVehicleType: "Select vehicle type",
+    selectNumberOfVehicles: "Select number of vehicles", 
+    next: "Next",
+    back: "Back",
+    submit: "Go to the payment",
+    arrivalDateTime: "Arrival Date and Time:",
+    departureDateTime: "Departure Date and Time:",
+    totalCharge: "Total Charge:",
+    reservationFee: "Overall reservation fee: {fee}",
+    vehicleLengthLabel: "Length of Vehicle {i}",
+    selectLength: "Select length (including bike-rack)",
+    bikeRackReminder: "Remember to include the bike rack",
+    plateCountry: "Plate Country {i}",
+    selectCountry: "Select country",
+    licensePlate: "License Plate {i}",
+    extraSpace: "I have a car/trailer with me, thus I need extra space",
+    electricityLevel: "Electricity Level for Vehicle {i}",
+    selectElectricity: "Select electricity level",
+    electricityCalculator: "Electricity Calculator",
+    applianceNames: {
+      Laptop: "Laptop",
+      TV: "TV",
+      Fridge: "Fridge",
+      Microwave: "Microwave",
+      Heater: "Heater",
+      "Coffee machine": "Coffee machine",
+      AC: "AC"
+    },
+    dataConsent: "I have read the privacy policy ",
+    termsConsent: "I have read and accept the facility rules",
+        dateTime_alerts: {
+      selectHourMinute: "Please select both hour and minute before confirming arrival time.",
+      selectAll: "Please select a date, hour, and minute before proceeding.",
+      unavailable: "The selected date is unavailable. Please choose another date.",
+      arrivalFirst: "Please select the arrival date and time first.",
+      invalidRange: "The departure date must be after the arrival date."
+    },
+    lengthRestriction: {
+  title: "\u26a0\ufe0f Pitch not available",
+  message: "\u26a0\ufe0f There is no availability left for a pitch with the following length: <br><strong>{lengths}</strong> <br>Please select another arrival date.",
+  departureMessage: "\u26a0\ufe0f There is no availability left for a pitch with the following length: <br><strong>{lengths}</strong> <br>Please select another arrival date.",
+  capacityMessage: "\u26a0\ufe0f Not enough pitches for all {count} vehicles (<strong>{lengths}</strong>). Only {fit} of them fit on the selected dates. <br>Please reduce the number of vehicles or select other dates.",
+  departureLimitMessage: "\u26a0\ufe0f On {date} a pitch for <strong>{lengths}</strong> can be guaranteed only until {latest}, so you must leave by {latest}. <br>Choose an arrival time up to {latest} (your departure time follows your arrival time), or another departure date."
+},
+    fullyBooked: {
+  title: "\u26a0\ufe0f Dates unavailable",
+  message: "\u26a0\ufe0f Your selected stay includes dates that are fully booked. Please choose a different date range.",
+  blockedLabel: "Fully booked dates"
+}
+  },
+    it: {
+  reservationForm: "Modulo di Prenotazione",
+  fullName: "Nome completo",
+  placeholderName: "es. Mario Rossi",
+  phoneNumber: "Numero di telefono",
+  emailAddress: "Indirizzo email",
+  placeholderEmail: "es. iltuonome@esempio.it",
+  vehicleType: "Tipo di veicolo",
+  selectVehicleType: "Seleziona tipo di veicolo",
+  camperVan: "Camper/Furgone",
+  caravan: "Caravan",
+  caravanConsentText: "Confermo di aver contattato la reception prima di chiedere disponibilit\u00e0 per il mio caravan e di averne prova scritta. Capisco che senza di essa la mia prenotazione potrebbe essere annullata senza diritto al rimborso.",
+  numberOfVehicles: "Numero di veicoli",
+  selectNumberOfVehicles: "Seleziona numero di veicoli",
+  next: "Avanti",
+  back: "Indietro",
+  submit: "Procedi col pagamento",
+  arrivalDateTime: "Data e ora di arrivo:",
+  departureDateTime: "Data e ora di partenza:",
+  totalCharge: "Costo totale:",
+  reservationFee: "Costo di prenotazione complessivo: {fee}",
+  vehicleLengthLabel: "Lunghezza del veicolo {i}",
+  selectLength: "Seleziona la lunghezza (incluso portabici)",
+  bikeRackReminder: "Ricorda di includere il portabici",
+  plateCountry: "Paese della targa {i}",
+  selectCountry: "Seleziona il paese",
+  licensePlate: "Targa {i}",
+  extraSpace: "Ho un'auto/rimorchio con me, quindi ho bisogno di spazio extra",
+  electricityLevel: "Livello di elettricit\u00e0 per il veicolo {i}",
+  selectElectricity: "Seleziona il livello di elettricit\u00e0",
+  electricityCalculator: "Calcolatore di elettricit\u00e0",
+  applianceNames: {
+      Laptop: "Portatile",
+      TV: "Televisione",
+      Fridge: "Frigorifero",
+      Microwave: "Microonde",
+      Heater: "Stufetta",
+      "Coffee machine": "Macchina del caff\u00e8",
+      AC: "Clima"
+    },
+    dataConsent: "Ho letto l'informativa sulla privacy ",
+    termsConsent: "Ho letto e accetto il regolamento dell'area",
+     dateTime_alerts: {
+    selectHourMinute: "Seleziona sia l'ora che i minuti prima di confermare l'orario di arrivo.",
+    selectAll: "Seleziona data, ora e minuti prima di procedere.",
+    unavailable: "La data selezionata non \u00e8 disponibile. Scegli un'altra data.",
+    arrivalFirst: "Seleziona prima la data e l'ora di arrivo.",
+    invalidRange: "La data di partenza deve essere successiva alla data di arrivo."
+  },
+  lengthRestriction: {
+  title: "\u26a0\ufe0f Piazzola non disponibile",
+  message: "\u26a0\ufe0f Non c'\u00e8 pi\u00f9 disponibilit\u00e0 per una piazzola con la seguente lunghezza: <br><strong>{lengths}</strong> <br>Seleziona un'altra data di arrivo.",
+  departureMessage: "\u26a0\ufe0f Non c'\u00e8 pi\u00f9 disponibilit\u00e0 per una piazzola con la seguente lunghezza: <br><strong>{lengths}</strong> <br>Per favore, scegli altre date.",
+  capacityMessage: "\u26a0\ufe0f Piazzole insufficienti per tutti i {count} veicoli (<strong>{lengths}</strong>). Nelle date scelte ne entrano solo {fit}. <br>Riduci il numero di veicoli o scegli altre date.",
+  departureLimitMessage: "\u26a0\ufe0f Il {date} la piazzola per <strong>{lengths}</strong> \u00e8 garantita solo fino alle {latest}: devi partire entro le {latest}. <br>Scegli un orario di arrivo entro le {latest} (l'orario di partenza segue quello di arrivo) oppure un'altra data di partenza."
+},
+  fullyBooked: {
+  title: "\u26a0\ufe0f Date non disponibili",
+  message: "\u26a0\ufe0f Il periodo selezionato include date in cui siamo al completo. Per favore, scegli un intervallo di date diverso.",
+  blockedLabel: "Date al completo"
+}
+  },
+  fr: {
+  reservationForm: "Formulaire de R\u00e9servation",
+  fullName: "Nom complet",
+  placeholderName: "p. ex. Louis Garnier",
+  phoneNumber: "Num\u00e9ro de t\u00e9l\u00e9phone",
+  emailAddress: "Adresse e-mail",
+  placeholderEmail: "p. ex. votrenom@exemple.com",
+  vehicleType: "Type de v\u00e9hicule",
+  selectVehicleType: "S\u00e9lectionnez le type de v\u00e9hicule",
+  camperVan: "Camper/Van",
+  caravan: "Caravane",
+  caravanConsentText: "Je confirme avoir contact\u00e9 la r\u00e9ception avant de demander la disponibilit\u00e9 pour ma caravane et j'en ai la preuve \u00e9crite. Je comprends que sans cela, ma r\u00e9servation pourrait \u00eatre annul\u00e9e sans droit \u00e0 un remboursement.",
+  numberOfVehicles: "Nombre de v\u00e9hicules",
+  selectNumberOfVehicles: "S\u00e9lectionnez le nombre de v\u00e9hicules",
+  next: "Suivant",
+  back: "Retour",
+  submit: "Proc\u00e9der au paiement", 
+  arrivalDateTime: "Date et heure d'arriv\u00e9e :",
+  departureDateTime: "Date et heure de d\u00e9part :",
+  totalCharge: "Montant total :",
+  reservationFee: "Frais de r\u00e9servation global : {fee}",
+  vehicleLengthLabel: "Longueur du v\u00e9hicule {i}",
+  selectLength: "S\u00e9lectionnez la longueur (y compris le porte-v\u00e9los)",
+  bikeRackReminder: "N'oubliez pas d'inclure le porte-v\u00e9los",
+  plateCountry: "Pays de la plaque {i}",
+  selectCountry: "S\u00e9lectionnez le pays",
+  licensePlate: "Plaque d'immatriculation {i}",
+  extraSpace: "J'ai une voiture/remorque avec moi, j'ai donc besoin d'un espace suppl\u00e9mentaire",
+  electricityLevel: "Niveau d'\u00e9lectricit\u00e9 pour le v\u00e9hicule {i}",
+  selectElectricity: "S\u00e9lectionnez le niveau d'\u00e9lectricit\u00e9",
+  electricityCalculator: "Calculateur d'\u00e9lectricit\u00e9",
+  applianceNames: {
+    Laptop: "Ordinateur portable",
+    TV: "T\u00e9l\u00e9vision",
+    Fridge: "R\u00e9frig\u00e9rateur",
+    Microwave: "Micro-ondes",
+    Heater: "Chauffage",
+    "Coffee machine": "Cafeti\u00e8re",
+    AC: "Clima"
+  },
+  dataConsent: "J'ai lu la politique de confidentialit\u00e9 ",
+  termsConsent: "J'ai lu et j'accepte le r\u00e8glement de l'aire",
+   dateTime_alerts: {
+    selectHourMinute: "Veuillez s\u00e9lectionner l'heure et les minutes avant de confirmer l'heure d'arriv\u00e9e.",
+    selectAll: "Veuillez s\u00e9lectionner une date, une heure et des minutes avant de continuer.",
+    unavailable: "La date s\u00e9lectionn\u00e9e n'est pas disponible. Veuillez en choisir une autre.",
+    arrivalFirst: "Veuillez d'abord s\u00e9lectionner la date et l'heure d'arriv\u00e9e.",
+    invalidRange: "La date de d\u00e9part doit \u00eatre post\u00e9rieure \u00e0 la date d'arriv\u00e9e."
+  },
+  lengthRestriction: {
+  title: "\u26a0\ufe0f Emplacement non disponible",
+  message: "\u26a0\ufe0f Il n'y a plus de disponibilit\u00e9 pour un emplacement avec la longueur suivante : <br><strong>{lengths}</strong> <br>Veuillez s\u00e9lectionner une autre date d'arriv\u00e9e.",
+  departureMessage: "\u26a0\ufe0f Il n'y a plus de disponibilit\u00e9 pour un emplacement avec la longueur suivante : <br><strong>{lengths}</strong> <br>Veuillez choisir d'autres dates.",
+  capacityMessage: "\u26a0\ufe0f Pas assez d'emplacements pour les {count} v\u00e9hicules (<strong>{lengths}</strong>). Seuls {fit} peuvent \u00eatre plac\u00e9s aux dates choisies. <br>R\u00e9duisez le nombre de v\u00e9hicules ou choisissez d'autres dates.",
+  departureLimitMessage: "\u26a0\ufe0f Le {date}, un emplacement pour <strong>{lengths}</strong> n'est garanti que jusqu'\u00e0 {latest} : vous devez partir avant {latest}. <br>Choisissez une heure d'arriv\u00e9e jusqu'\u00e0 {latest} (l'heure de d\u00e9part suit celle d'arriv\u00e9e) ou une autre date de d\u00e9part."
+},
+  fullyBooked: {
+  title: "\u26a0\ufe0f Dates non disponibles",
+  message: "\u26a0\ufe0f La p\u00e9riode s\u00e9lectionn\u00e9e inclut des dates compl\u00e8tes. Veuillez choisir un autre intervalle de dates.",
+  blockedLabel: "Dates compl\u00e8tes"
+}
+},
+de: {
+  reservationForm: "Reservierungsformular",
+  fullName: "Vollst\u00e4ndiger Name",
+  placeholderName: "z. B. Hannah Schmidt",
+  phoneNumber: "Telefonnummer",
+  emailAddress: "E-Mail-Adresse",
+  placeholderEmail: "z. B. ihrname@beispiel.de",
+  vehicleType: "Fahrzeugtyp",
+  selectVehicleType: "Fahrzeugtyp ausw\u00e4hlen",
+  camperVan: "Camper/Van",
+  caravan: "Wohnwagen",
+  caravanConsentText: "Ich best\u00e4tige, dass ich die Rezeption kontaktiert habe, bevor ich die Verf\u00fcgbarkeit f\u00fcr meinen Wohnwagen angefragt habe, und ich habe einen schriftlichen Nachweis. Ich verstehe, dass meine Reservierung ohne diesen Nachweis storniert werden kann und ich keinen Anspruch auf R\u00fcckerstattung habe.",
+  numberOfVehicles: "Anzahl der Fahrzeuge",
+  selectNumberOfVehicles: "Anzahl der Fahrzeuge ausw\u00e4hlen",
+  next: "Weiter",
+  back: "Zur\u00fcck",
+  submit: "Zahlung fortsetzen",
+  arrivalDateTime: "Ankunftsdatum und -zeit:",
+  departureDateTime: "Abreisedatum und -zeit:",
+  totalCharge: "Gesamtbetrag:",
+  reservationFee: "Reservierungsgeb\u00fchr gesamt: {fee}",
+  vehicleLengthLabel: "L\u00e4nge des Fahrzeugs {i}",
+  selectLength: "L\u00e4nge ausw\u00e4hlen (einschlie\u00dflich Fahrradtr\u00e4ger)",
+  bikeRackReminder: "Denken Sie daran, den Fahrradtr\u00e4ger einzurechnen",
+  plateCountry: "Herkunftsland des Kennzeichens {i}",
+  selectCountry: "Land ausw\u00e4hlen",
+  licensePlate: "Kennzeichen {i}",
+  extraSpace: "Ich habe ein Auto/Anh\u00e4nger dabei und ben\u00f6tige daher zus\u00e4tzlichen Platz",
+  electricityLevel: "Stromstufe f\u00fcr Fahrzeug {i}",
+  selectElectricity: "Stromstufe ausw\u00e4hlen",
+  electricityCalculator: "Stromrechner",
+  applianceNames: {
+    Laptop: "Laptop",
+    TV: "Fernseher",
+    Fridge: "K\u00fchlschrank",
+    Microwave: "Mikrowelle",
+    Heater: "Heizung",
+    "Coffee machine": "Kaffeemaschine",
+    AC: "Clima"
+  },
+  dataConsent: "Ich habe die Datenschutzerkl\u00e4rung gelesen ",
+  termsConsent: "Ich habe die Platzordnung gelesen und akzeptiere sie",
+   dateTime_alerts: {
+    selectHourMinute: "Bitte w\u00e4hlen Sie sowohl Stunde als auch Minute, bevor Sie die Ankunftszeit best\u00e4tigen.",
+    selectAll: "Bitte w\u00e4hlen Sie ein Datum, eine Stunde und eine Minute, bevor Sie fortfahren.",
+    unavailable: "Das ausgew\u00e4hlte Datum ist nicht verf\u00fcgbar. Bitte w\u00e4hlen Sie ein anderes Datum.",
+    arrivalFirst: "Bitte w\u00e4hlen Sie zuerst Ankunftsdatum und -zeit.",
+    invalidRange: "Das Abreisedatum muss nach dem Ankunftsdatum liegen."
+  },
+ lengthRestriction: {
+  title: "\u26a0\ufe0f Stellplatz nicht verf\u00fcgbar",
+  message: "\u26a0\ufe0f F\u00fcr einen Stellplatz mit der folgenden L\u00e4nge ist keine Verf\u00fcgbarkeit mehr vorhanden: <br><strong>{lengths}</strong> <br>Bitte w\u00e4hlen Sie ein anderes Anreisedatum.",
+  departureMessage: "\u26a0\ufe0f F\u00fcr einen Stellplatz mit der folgenden L\u00e4nge ist keine Verf\u00fcgbarkeit mehr vorhanden: <br><strong>{lengths}</strong> <br>Bitte w\u00e4hlen Sie ein anderes Anreisedatum. <br>Bitte w\u00e4hlen Sie andere Daten.",
+  capacityMessage: "\u26a0\ufe0f Nicht gen\u00fcgend Stellpl\u00e4tze f\u00fcr alle {count} Fahrzeuge (<strong>{lengths}</strong>). Zu den gew\u00e4hlten Daten finden nur {fit} Platz. <br>Bitte reduzieren Sie die Anzahl der Fahrzeuge oder w\u00e4hlen Sie andere Daten.",
+  departureLimitMessage: "\u26a0\ufe0f Am {date} ist ein Stellplatz f\u00fcr <strong>{lengths}</strong> nur bis {latest} gew\u00e4hrleistet, Sie m\u00fcssen also bis {latest} abreisen. <br>W\u00e4hlen Sie eine Anreisezeit bis {latest} (die Abreisezeit folgt der Anreisezeit) oder ein anderes Abreisedatum."
+},
+  fullyBooked: {
+  title: "\u26a0\ufe0f Termine nicht verf\u00fcgbar",
+  message: "\u26a0\ufe0f Der gew\u00e4hlte Aufenthalt umfasst Termine, die ausgebucht sind. Bitte w\u00e4hlen Sie einen anderen Zeitraum.",
+  blockedLabel: "Ausgebuchte Termine"
+}
+},
+es: {
+  reservationForm: "Formulario de Reserva",
+  fullName: "Nombre completo",
+  placeholderName: "es. Martin Garcia Gomez",
+  phoneNumber: "N\u00famero de tel\u00e9fono",
+  emailAddress: "Direcci\u00f3n de correo electr\u00f3nico",
+  placeholderEmail: "es. tunombre@ejemplo.com",
+  vehicleType: "Tipo de veh\u00edculo",
+  selectVehicleType: "Seleccionar tipo de veh\u00edculo",
+  camperVan: "Camper/Furgoneta",
+  caravan: "Caravana",
+  caravanConsentText: "Confirmo que he contactado con la recepci\u00f3n antes de preguntar por la disponibilidad de mi caravana y tengo una prueba escrita. Entiendo que sin ella mi reserva podr\u00eda ser cancelada sin derecho a reembolso.",
+  numberOfVehicles: "N\u00famero de veh\u00edculos",
+  selectNumberOfVehicles: "Seleccionar n\u00famero de veh\u00edculos",
+  next: "Siguiente",
+  back: "Atr\u00e1s",
+  submit: "Proceder con el pago",
+  arrivalDateTime: "Fecha y hora de llegada:",
+  departureDateTime: "Fecha y hora de salida:",
+  totalCharge: "Cargo total:",
+  reservationFee: "Tarifa de reserva total: {fee}",
+  vehicleLengthLabel: "Longitud del veh\u00edculo {i}",
+  selectLength: "Seleccionar longitud (incluyendo portabicicletas)",
+  bikeRackReminder: "Recuerde incluir el portabicicletas",
+  plateCountry: "Pa\u00eds de la matr\u00edcula {i}",
+  selectCountry: "Seleccionar pa\u00eds",
+  licensePlate: "Matr\u00edcula {i}",
+  extraSpace: "Tengo un coche/remolque conmigo, por lo tanto necesito espacio extra",
+  electricityLevel: "Nivel de electricidad para el veh\u00edculo {i}",
+  selectElectricity: "Seleccionar nivel de electricidad",
+  electricityCalculator: "Calculadora de electricidad",
+  applianceNames: {
+    Laptop: "Port\u00e1til",
+    TV: "Televisor",
+    Fridge: "Nevera",
+    Microwave: "Microondas",
+    Heater: "Calefactor",
+    "Coffee machine": "Cafetera",
+    AC: "Clima"
+  },
+  dataConsent: "He le\u00eddo la pol\u00edtica de privacidad ",
+  termsConsent: "He le\u00eddo y acepto el reglamento del \u00e1rea",
+   dateTime_alerts: {
+    selectHourMinute: "Por favor, selecciona la hora y los minutos antes de confirmar la hora de llegada.",
+    selectAll: "Por favor, selecciona una fecha, hora y minutos antes de continuar.",
+    unavailable: "La fecha seleccionada no est\u00e1 disponible. Por favor elige otra fecha.",
+    arrivalFirst: "Por favor, selecciona primero la fecha y hora de llegada.",
+    invalidRange: "La fecha de salida debe ser posterior a la fecha de llegada."
+  },
+ lengthRestriction: {
+  title: "\u26a0\ufe0f Parcela no disponible",
+  message: "\u26a0\ufe0f No hay disponibilidad para una parcela con la siguiente longitud: <br><strong>{lengths}</strong> <br>Por favor selecciona otra fecha de llegada.",
+  departureMessage: "No hay disponibilidad para una parcela con la siguiente longitud: <br><strong>{lengths}</strong> <br>",
+  capacityMessage: "\u26a0\ufe0f No hay suficientes parcelas para los {count} veh\u00edculos (<strong>{lengths}</strong>). En las fechas elegidas solo caben {fit}. <br>Reduce el n\u00famero de veh\u00edculos o elige otras fechas.",
+  departureLimitMessage: "\u26a0\ufe0f El {date}, una parcela para <strong>{lengths}</strong> solo est\u00e1 garantizada hasta las {latest}, por lo que debes salir antes de las {latest}. <br>Elige una hora de llegada hasta las {latest} (la hora de salida sigue a la de llegada) u otra fecha de salida."
+  },
+  fullyBooked: {
+  title: "\u26a0\ufe0f Fechas no disponibles",
+  message: "\u26a0\ufe0f El per\u00edodo seleccionado incluye fechas en las que estamos completos. Por favor, selecciona otro rango de fechas.",
+  blockedLabel: "Fechas completas"
+}
+ }
+};
+
+let currentLang = localStorage.getItem('lang') || 'en';
+
+function translateUI(lang) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  const t = translations[lang];
+
+  document.querySelector('h1').textContent = t.reservationForm;
+  document.querySelector('label[for="name"]').textContent = t.fullName;
+  document.getElementById("name").placeholder = t.placeholderName;
+  document.querySelector('label[for="phone"]').textContent = t.phoneNumber;
+  document.querySelector('label[for="email"]').textContent = t.emailAddress;
+  document.getElementById("email").placeholder = t.placeholderEmail;
+  document.querySelector('label[for="vehicleType"]').textContent = t.vehicleType;
+  document.querySelector('option[value="Camper/Van"]').textContent = t.camperVan;
+  document.querySelector('option[value="Caravan"]').textContent = t.caravan;
+  const vehicleTypePlaceholder = document.querySelector('#vehicleType option[disabled][hidden]');
+    if (vehicleTypePlaceholder) vehicleTypePlaceholder.textContent = t.selectVehicleType;
+  document.querySelector('#caravanConsent + span').textContent = t.caravanConsentText;
+  document.querySelector('label[for="vehicleCount"]').textContent = t.numberOfVehicles;
+  
+const vehicleCountPlaceholder = document.querySelector('#vehicleCount option[disabled][hidden]');
+if (vehicleCountPlaceholder) vehicleCountPlaceholder.textContent = t.selectNumberOfVehicles;
+  document.querySelectorAll('[data-next]').forEach(el => el.textContent = t.next);
+  document.querySelectorAll('[data-prev]').forEach(el => el.textContent = t.back);
+  document.querySelector('button[onclick="handleReservationAndCheckout()"]').textContent = t.submit;
+  document.querySelector('label[for="arrivalDateTime"]').textContent = t.arrivalDateTime;
+  document.querySelector('label[for="departureDateTime"]').textContent = t.departureDateTime;
+  document.querySelector('label[for="totalCharge"]').textContent = t.totalCharge;
+  document.getElementById('reservationFeeNote').textContent =
+    t.reservationFee.replace('{fee}', `\u20ac${ONLINE_RESERVATION_FEE.toFixed(2)}`);
+  const title = document.querySelector('#appliance-list')?.previousElementSibling;
+if (title) title.textContent = t.electricityCalculator;
+
+  document.querySelectorAll('select[id^="vehicleLength"]').forEach((el, i) => {
+  const label = document.querySelector(`label[for="${el.id}"]`);
+  if (label) label.textContent = t.vehicleLengthLabel.replace('{i}', i + 1);
+  const placeholder = Array.from(el.options).find(opt => opt.disabled && opt.hidden);
+  if (placeholder) placeholder.textContent = t.selectLength;
+});
+
+  document.querySelectorAll('[id^="vehicleCountry"]').forEach((el, i) => {
+    const label = document.querySelector(`label[for="${el.id}"]`);
+    if (label) label.textContent = t.plateCountry.replace('{i}', i + 1);
+    const placeholder = el.querySelector('option[hidden]');
+    if (placeholder) placeholder.textContent = t.selectCountry;
+  });
+
+  document.querySelectorAll('[id^="vehiclePlate"]').forEach((el, i) => {
+    const label = document.querySelector(`label[for="${el.id}"]`);
+    if (label) label.textContent = t.licensePlate.replace('{i}', i + 1);
+  });
+
+  document.querySelectorAll('[id^="HasCarCheck"]').forEach((el) => {
+    const span = el.parentElement.querySelector('span');
+    if (span) span.textContent = t.extraSpace;
+  });
+
+  document.querySelectorAll('[id^="vehicleElectricity"]').forEach((el, i) => {
+    const label = document.querySelector(`label[for="${el.id}"]`);
+    if (label) label.textContent = t.electricityLevel.replace('{i}', i + 1);
+    const placeholder = el.querySelector('option[hidden]');
+    if (placeholder) placeholder.textContent = t.selectElectricity;
+  });
+  const dataConsentSpan = document.querySelector('input[name="dataConsent"]').nextElementSibling;
+if (dataConsentSpan) {
+  dataConsentSpan.innerHTML = `${t.dataConsent} <a href="https://www.example.com/reservations/main/v112026.html" target="_blank" class="text-blue-600 underline hover:text-blue-800">(v. 112026)</a>.`;
+}
+  const termsConsentSpan = document.getElementById('termsConsentText');
+if (termsConsentSpan) {
+  termsConsentSpan.innerHTML = `${t.termsConsent} <a href="https://www.example.com/reservations/main/regolamento_112026.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">(v. 112026)</a>.`;
+}
+renderAppliances();
+updateElectricityFields();
+}
+
+
+function toggleLanguage() {
+  const selector = document.getElementById('languageSelector');
+  const newLang = selector.value;
+  translateUI(newLang);
+}
+
+
+function setLanguage(lang) {
+  localStorage.setItem('lang', lang);
+  translateUI(lang);
+  setFlagIcon(lang);
+  document.getElementById('langDropdown').classList.add('hidden');
+}
+
+
+function setFlagIcon(lang) {
+  const flagIcon = document.getElementById('flagIcon');
+  if (!flagIcon) return;
+  flagIcon.textContent =
+    lang === 'en' ? '\ud83c\uddec\ud83c\udde7' :
+    lang === 'it' ? '\ud83c\uddee\ud83c\uddf9' :
+    lang === 'fr' ? '\ud83c\uddeb\ud83c\uddf7' :
+    lang === 'de' ? '\ud83c\udde9\ud83c\uddea' :
+    lang === 'es' ? '\ud83c\uddea\ud83c\uddf8' : '\ud83c\udf10';
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const res = await fetch('csrf.php', { method: 'GET', credentials: 'same-origin' });
+    if (!res.ok) throw new Error('CSRF fetch failed');
+    window.CSRF_TOKEN = await res.text();
+  } catch (e) {
+    console.error('Could not load CSRF token:', e);
+    window.CSRF_TOKEN = '';
+  }
+  
+  document.getElementById('languageSelector').value = currentLang;
+  translateUI(currentLang);
+  setFlagIcon(currentLang);
+});
+
+function tAlert(key) {
+  return (
+    translations[currentLang]?.dateTime_alerts?.[key] ||
+    translations['en'].dateTime_alerts[key] ||
+    key
+  );
+}
+
+let electricitySelections = {};
+
+window.addEventListener('DOMContentLoaded', () => {
+    const nameInput = document.getElementById("name");
+  nameInput.addEventListener("input", function(e) {
+    const sanitized = e.target.value.replace(/[^a-zA-Z\s]/g, '').substring(0, 30);
+    if (e.target.value !== sanitized) e.target.value = sanitized;
+  });
+   const phoneInput = document.getElementById("phone");
+  phoneInput.addEventListener("input", function(e) {
+    const sanitized = e.target.value.replace(/[^\d\+\-]/g, '').substring(0, 20);
+    if (e.target.value !== sanitized) e.target.value = sanitized;
+  });
+    const emailInput = document.getElementById("email");
+  emailInput.addEventListener("input", function(e) {
+    const sanitized = e.target.value.replace(/[^a-zA-Z0-9@._\-+]/g, '').substring(0, 50);
+    if (e.target.value !== sanitized) e.target.value = sanitized;
+  });
+  document.addEventListener("input", function(e) {
+  if (e.target && e.target.name?.startsWith("vehiclePlate")) {
+    const sanitized = e.target.value.replace(/[^A-Za-z0-9\-]/g, '').substring(0, 10);
+    if (e.target.value !== sanitized) e.target.value = sanitized;
+  }
+});
+document.getElementById('reservationId').value = generateReservationId();
+initStepNavigation();
+const closeBtn = document.getElementById("closeRestrictionModal");
+  if (closeBtn) closeBtn.addEventListener("click", hideLengthRestrictionModal);
+});
+
+function generateReservationId() {
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const randomLetter = () => letters[Math.floor(Math.random() * 26)];
+const randomDigits = () => String(Math.floor(Math.random() * 100000)).padStart(5, '0');
+return randomLetter() + randomLetter() + randomLetter() + randomDigits();
+}
+
+function translateVehicleFields() {
+  document.querySelectorAll('select[id^="vehicleLength"]').forEach((el, i) => {
+    const label = document.querySelector(`label[for="${el.id}"]`);
+    if (label) label.textContent = translations[currentLang].vehicleLengthLabel.replace('{i}', i + 1);
+    const placeholder = el.querySelector('option[disabled][hidden]');
+    if (placeholder) placeholder.textContent = translations[currentLang].selectLength;
+  });
+  document.querySelectorAll('[id^="vehicleCountry"]').forEach((el, i) => {
+    const label = document.querySelector(`label[for="${el.id}"]`);
+    if (label) label.textContent = translations[currentLang].plateCountry.replace('{i}', i + 1);
+    const placeholder = el.querySelector('option[disabled][hidden]');
+    if (placeholder) placeholder.textContent = translations[currentLang].selectCountry;
+  });
+  document.querySelectorAll('[id^="vehiclePlate"]').forEach((el, i) => {
+    const label = document.querySelector(`label[for="${el.id}"]`);
+    if (label) label.textContent = translations[currentLang].licensePlate.replace('{i}', i + 1);
+  });
+  document.querySelectorAll('[id^="HasCarCheck"]').forEach((el) => {
+    const span = el.parentElement.querySelector('span');
+    if (span) span.textContent = translations[currentLang].extraSpace;
+  });
+}
+
+/* ---------------------------------------------------------------
+   Bike-rack reminder bubble
+   Browsers fire no "dropdown opened/closed" event for a native <select>,
+   so open/close is inferred from the events that surround it:
+     open  -> mousedown on the select, focus on touch screens,
+              or Space / F4 / Alt+Arrow from the keyboard
+     close -> change, blur, Escape/Enter/Tab, click while open,
+              or any press outside the select.
+   The selects are created dynamically, so listeners sit on `document`
+   (event delegation) instead of on each select.
+   --------------------------------------------------------------- */
+const bikeRackHint = (() => {
+  let bubble = null;          // the popup element, created on first use
+  let activeSelect = null;    // the length select the bubble belongs to
+  let justOpened = false;     // true between the opening mousedown and its click
+
+  const isLengthSelect = el =>
+    !!el && el.tagName === 'SELECT' && /^vehicleLength\d+$/.test(el.id);
+
+  // Phones/tablets: the native picker is drawn by the OS and the select fills
+  // the screen width, so there is no room beside it.
+  const isMobile = () =>
+    window.matchMedia('(max-width: 640px), (pointer: coarse)').matches;
+
+  // iOS shows a wheel at the bottom of the screen, always.
+  const isIOS = () =>
+    /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function getBubble() {
+    if (!bubble) {
+      bubble = document.createElement('div');
+      bubble.id = 'bikeRackHint';
+      bubble.setAttribute('role', 'status');
+      bubble.addEventListener('mousedown', hide);   // tap the bubble to dismiss it
+      document.body.appendChild(bubble);
+    }
+    return bubble;
+  }
+
+  function place() {
+    if (!activeSelect || !bubble) return;
+    const rect = activeSelect.getBoundingClientRect();
+    const margin = 8;
+    const gap = 12;
+
+    // Reset, then measure the bubble at its natural size.
+    bubble.classList.remove('is-banner', 'is-banner-bottom', 'tail-left', 'tail-right');
+    bubble.style.left = '0px';
+    bubble.style.top = '0px';
+    const w = bubble.offsetWidth;
+    const h = bubble.offsetHeight;
+
+    // 1) Desktop: beside the select (right first, then left), vertically centred on it.
+    if (!isMobile()) {
+      const fitsRight = rect.right + gap + w <= window.innerWidth - margin;
+      const fitsLeft = rect.left - gap - w >= margin;
+      if (fitsRight || fitsLeft) {
+        const top = Math.max(margin, Math.min(rect.top + rect.height / 2 - h / 2,
+                                              window.innerHeight - h - margin));
+        const tailY = Math.max(16, Math.min(rect.top + rect.height / 2 - top, h - 16));
+        bubble.style.left = (fitsRight ? rect.right + gap : rect.left - gap - w) + 'px';
+        bubble.style.top = top + 'px';
+        bubble.style.setProperty('--tail-y', tailY + 'px');
+        bubble.classList.add(fitsRight ? 'tail-left' : 'tail-right');
+        return;
+      }
+    }
+
+    // 2) Narrow screen: pin to a screen edge (CSS positions it).
+    //    iOS: picker is at the bottom -> top edge.
+    //    Others: the list opens toward the side with more room, so use the
+    //    opposite edge (select in the lower half -> list opens up -> bottom edge).
+    //    This is an estimate: the real picker size is not exposed to the page.
+    const useBottom = !isIOS() && rect.bottom > window.innerHeight / 2;
+    bubble.style.left = '';
+    bubble.style.top = '';
+    bubble.classList.add('is-banner');
+    bubble.classList.toggle('is-banner-bottom', useBottom);
+  }
+
+  // Modern browsers expose the picker state as the CSS pseudo-class :open.
+  // It has no event, so while the bubble is visible we poll it (every 100 ms).
+  // Calibration: polling is trusted only after :open has been seen true once,
+  // so a browser that supports the selector but never reports it cannot make
+  // the bubble vanish while the picker is really open.
+  const supportsOpen = (() => {
+    try { document.createElement('select').matches(':open'); return true; }
+    catch (_) { return false; }
+  })();
+  let pollTimer = null;
+
+  function startPolling() {
+    stopPolling();
+    if (!supportsOpen) return;
+    let seenOpen = false;
+    pollTimer = setInterval(() => {
+      if (!activeSelect) return stopPolling();
+      if (activeSelect.matches(':open')) seenOpen = true;
+      else if (seenOpen) hide();            // list was open, now closed
+    }, 100);
+  }
+
+  function stopPolling() {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+
+  function show(select) {
+    const el = getBubble();
+    activeSelect = select;
+    el.textContent =
+      translations[currentLang]?.bikeRackReminder || translations.en.bikeRackReminder;
+    el.classList.add('is-visible');
+    place();
+    startPolling();
+  }
+
+  function hide() {
+    justOpened = false;
+    activeSelect = null;
+    stopPolling();
+    if (bubble) bubble.classList.remove('is-visible');
+  }
+
+  // --- opening ---
+  document.addEventListener('mousedown', e => {
+    const sel = e.target.closest ? e.target.closest('select') : null;
+    if (isLengthSelect(sel)) { show(sel); justOpened = true; }
+    else if (!bubble || !bubble.contains(e.target)) hide();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!isLengthSelect(e.target)) return;
+    if (activeSelect === e.target) {
+      if (['Escape', 'Enter', 'Tab', ' '].includes(e.key)) hide();
+      return;
+    }
+    const isMac = /Mac/.test(navigator.platform);
+    const opens =
+      e.key === ' ' || e.key === 'F4' ||
+      (e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) ||
+      (isMac && (e.key === 'ArrowDown' || e.key === 'ArrowUp'));
+    if (opens) show(e.target);
+  });
+
+  // --- closing ---
+  document.addEventListener('change', e => { if (e.target === activeSelect) hide(); });
+  document.addEventListener('focusout', e => { if (e.target === activeSelect) hide(); });
+  document.addEventListener('click', e => {
+    if (e.target !== activeSelect) return;
+    if (e.detail === 0) return;           // synthesized by a key press (Space), not a real click
+    if (justOpened) justOpened = false;   // this click belongs to the opening press
+    else hide();                          // click after picking an option
+  });
+  document.addEventListener('touchstart', e => {
+    if (activeSelect && e.target !== activeSelect &&
+        !(bubble && bubble.contains(e.target))) hide();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
+
+  // Keep the desktop bubble attached to the select if the page moves.
+  window.addEventListener('scroll', place, { passive: true, capture: true });
+  window.addEventListener('resize', place);
+
+  return { show, hide };
+})();
+
+/* ---------------------------------------------------------------
+   Length bottom sheet (touch devices)
+   On a phone the browser replaces a <select> with a full-screen picker
+   drawn by the OS. The page cannot place anything beside or above it, so
+   the reminder could never be seen. Here the tap is caught by a transparent
+   button over the select (.len-tap-overlay, shown only when the primary
+   pointer is touch) and this sheet opens instead: reminder in the header,
+   options below. The real <select> stays in the form: choosing a row sets
+   its value and fires `change`, so validation, pricing and submission
+   keep reading it exactly as before.
+   --------------------------------------------------------------- */
+const lengthSheet = (() => {
+  let backdrop = null;
+  let titleEl = null;
+  let listEl = null;
+  let activeSelect = null;
+  let openerButton = null;
+  let previousOverflow = '';
+
+  function build() {
+    backdrop = document.createElement('div');
+    backdrop.id = 'lengthSheetBackdrop';
+
+    const sheet = document.createElement('div');
+    sheet.id = 'lengthSheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'ls-header';
+    titleEl = document.createElement('div');
+    titleEl.className = 'ls-title';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'ls-close';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', close);
+    header.appendChild(titleEl);
+    header.appendChild(closeBtn);
+
+    listEl = document.createElement('div');
+    listEl.className = 'ls-list';
+    listEl.setAttribute('role', 'listbox');
+    listEl.addEventListener('click', e => {
+      const row = e.target.closest('.ls-option');
+      if (row) choose(row.dataset.value);
+    });
+
+    sheet.appendChild(header);
+    sheet.appendChild(listEl);
+    backdrop.appendChild(sheet);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) close(); });  // tap outside the sheet
+    document.body.appendChild(backdrop);
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && activeSelect) close(); });
+  }
+
+  function open(select, button) {
+    if (!backdrop) build();
+    activeSelect = select;
+    openerButton = button || null;
+    titleEl.textContent =
+      translations[currentLang]?.bikeRackReminder || translations.en.bikeRackReminder;
+
+    // One row per real option (the hidden placeholder option is skipped).
+    listEl.replaceChildren();
+    Array.from(select.options).filter(o => !o.disabled).forEach(o => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'ls-option';
+      row.dataset.value = o.value;
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', String(o.value === select.value));
+      const text = document.createElement('span');
+      text.textContent = o.textContent;
+      const radio = document.createElement('span');
+      radio.className = 'ls-radio';
+      row.appendChild(text);
+      row.appendChild(radio);
+      listEl.appendChild(row);
+    });
+
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';        // stop the page scrolling behind the sheet
+    backdrop.classList.add('is-open');
+    listEl.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'center' });
+  }
+
+  function choose(value) {
+    if (!activeSelect) return;
+    activeSelect.value = value;
+    activeSelect.dispatchEvent(new Event('input', { bubbles: true }));
+    activeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    close();
+  }
+
+  function close() {
+    if (!backdrop) return;
+    backdrop.classList.remove('is-open');
+    document.body.style.overflow = previousOverflow;
+    activeSelect = null;
+    openerButton?.focus({ preventScroll: true });
+    openerButton = null;
+  }
+
+  // The overlay buttons are created dynamically, so listen on `document`.
+  document.addEventListener('click', e => {
+    const btn = e.target.closest ? e.target.closest('.len-tap-overlay') : null;
+    if (!btn) return;
+    const select = document.getElementById(btn.dataset.for);
+    if (select) open(select, btn);
+  });
+
+  return { open, close };
+})();
+
+function updateVehicleFields() {
+  const count = parseInt(document.getElementById('vehicleCount').value);
+  const container = document.getElementById('vehicleLengthsContainer');
+  container.innerHTML = '';
+  if (!isNaN(count)) {
+    for (let i = 1; i <= count; i++) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'space-y-2';
+      const lengthLabel = document.createElement('label');
+      lengthLabel.textContent = `Length of Vehicle ${i}`;
+      lengthLabel.setAttribute('for', `vehicleLength${i}`);
+      lengthLabel.className = 'block text-sm font-medium text-gray-700';
+      const lengthSelect = document.createElement('select');
+      lengthSelect.name = `vehicleLength${i}`;
+      lengthSelect.id = `vehicleLength${i}`;
+      lengthSelect.required = true;
+      lengthSelect.className = 'w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500';
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = "";
+      placeholderOption.disabled = true;
+      placeholderOption.selected = true;
+      placeholderOption.hidden = true;
+      placeholderOption.textContent = "Select length (including bike-rack)";
+      lengthSelect.appendChild(placeholderOption);
+      for (let val = 5.0; val <= 8.2; val += 0.2) {
+        const option = document.createElement('option');
+        option.value = val.toFixed(1);
+        option.textContent = `${val.toFixed(1)} m`;
+        lengthSelect.appendChild(option);
+      }
+      const licenseFlex = document.createElement('div');
+      licenseFlex.className = 'flex flex-wrap gap-4';
+      const countryDiv = document.createElement('div');
+      countryDiv.className = 'flex-1 min-w-[120px]';
+      const countryLabel = document.createElement('label');
+      countryLabel.textContent = `Plate Country ${i}`;
+      countryLabel.setAttribute('for', `vehicleCountry${i}`);
+      countryLabel.className = 'block text-sm font-medium text-gray-700 mb-2';
+      const countrySelect = document.createElement('select');
+      countrySelect.name = `vehicleCountry${i}`;
+      countrySelect.id = `vehicleCountry${i}`;
+      countrySelect.required = true;
+      countrySelect.className = 'w-full h-[44px] px-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500';
+      const countries = [
+  "\ud83c\udde6\ud83c\uddf9 AT", "\ud83c\udde7\ud83c\uddea BE", "\ud83c\udde7\ud83c\uddec BG", "\ud83c\udde8\ud83c\udded CH", "\ud83c\udde8\ud83c\uddfe CY", "\ud83c\udde8\ud83c\uddff CZ", "\ud83c\udde9\ud83c\uddea DE", "\ud83c\udde9\ud83c\uddf0 DK",
+  "\ud83c\uddea\ud83c\uddea EE", "\ud83c\uddea\ud83c\uddf8 ES", "\ud83c\uddeb\ud83c\uddee FI", "\ud83c\uddeb\ud83c\uddf7 FR", "\ud83c\uddec\ud83c\uddf7 GR", "\ud83c\udded\ud83c\uddf7 HR", "\ud83c\udded\ud83c\uddfa HU", "\ud83c\uddee\ud83c\uddea IE",
+  "\ud83c\uddee\ud83c\uddf8 IS", "\ud83c\uddee\ud83c\uddf9 IT", "\ud83c\uddf1\ud83c\uddfb LV", "\ud83c\uddf1\ud83c\uddf9 LT", "\ud83c\uddf1\ud83c\uddfa LU", "\ud83c\uddf2\ud83c\uddf9 MT", "\ud83c\uddf3\ud83c\uddf4 NO", "\ud83c\uddf3\ud83c\uddf1 NL",
+  "\ud83c\uddf5\ud83c\uddf1 PL", "\ud83c\uddf5\ud83c\uddf9 PT", "\ud83c\uddf7\ud83c\uddf4 RO", "\ud83c\uddf8\ud83c\uddf0 SK", "\ud83c\uddf8\ud83c\uddee SI", "\ud83c\uddf8\ud83c\uddea SE", "\ud83c\uddec\ud83c\udde7 UK", "Rented"
+];
+      const defaultOption = document.createElement('option');
+      defaultOption.value = "";
+      defaultOption.disabled = true;
+      defaultOption.selected = true;
+      defaultOption.hidden = true;
+      defaultOption.textContent = "Select country";
+      countrySelect.appendChild(defaultOption);
+      countries.forEach(country => {
+        const opt = document.createElement('option');
+        opt.value = country;
+        opt.textContent = country;
+        countrySelect.appendChild(opt);
+      });
+      const plateDiv = document.createElement('div');
+      plateDiv.className = 'flex-1 min-w-[120px]';
+      const plateLabel = document.createElement('label');
+      plateLabel.textContent = `License Plate ${i}`;
+      plateLabel.setAttribute('for', `vehiclePlate${i}`);
+      plateLabel.className = 'block text-sm font-medium text-gray-700';
+      const plateInput = document.createElement('input');
+      plateInput.type = 'text';
+      plateInput.name = `vehiclePlate${i}`;
+      plateInput.id = `vehiclePlate${i}`;
+      plateInput.required = true;
+      plateInput.className = 'w-full h-[44px] px-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500';
+      plateInput.maxLength = 10;
+      plateInput.pattern = "^[A-Za-z0-9-]{1,10}$";
+      plateInput.title = "License plate must contain only letters, numbers, and hyphens (max 10 characters)";
+      // The select sits in a positioned wrapper so a transparent tap-catcher
+      // button can cover it on touch devices (see "Length bottom sheet").
+      lengthLabel.id = `vehicleLengthLabel${i}`;
+      const selectWrap = document.createElement('div');
+      selectWrap.className = 'len-select-wrap';
+      const tapOverlay = document.createElement('button');
+      tapOverlay.type = 'button';
+      tapOverlay.className = 'len-tap-overlay';
+      tapOverlay.dataset.for = lengthSelect.id;
+      tapOverlay.setAttribute('aria-labelledby', lengthLabel.id);
+      selectWrap.appendChild(lengthSelect);
+      selectWrap.appendChild(tapOverlay);
+      wrapper.appendChild(lengthLabel);
+      wrapper.appendChild(selectWrap);
+      countryDiv.appendChild(countryLabel);
+      countryDiv.appendChild(countrySelect);
+      plateDiv.appendChild(plateLabel);
+      plateDiv.appendChild(plateInput);
+      licenseFlex.appendChild(countryDiv);
+      licenseFlex.appendChild(plateDiv);
+      wrapper.appendChild(licenseFlex);
+      const checkboxWrapper = document.createElement('div');
+      checkboxWrapper.className = 'w-full px-4 py-3 border border-gray-300 rounded-xl focus-within:ring-2 focus-within:ring-blue-500';
+      const checkboxLabel = document.createElement('label');
+      checkboxLabel.setAttribute('for', `HasCarCheck${i}`);
+      checkboxLabel.className = 'flex items-center gap-3 text-gray-700';
+      const checkboxInput = document.createElement('input');
+      checkboxInput.type = 'checkbox';
+      checkboxInput.name = `HasCar${i}`;
+      checkboxInput.id = `HasCarCheck${i}`;
+      checkboxInput.className = 'w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500';
+      checkboxInput.addEventListener('change', calculateTotalCharge);
+      const checkboxSpan = document.createElement('span');
+      checkboxSpan.className = 'text-sm';
+      checkboxSpan.textContent = 'I have a car/trailer with me, thus I need extra space';
+      checkboxLabel.appendChild(checkboxInput);
+      checkboxLabel.appendChild(checkboxSpan);
+      checkboxWrapper.appendChild(checkboxLabel);
+      wrapper.appendChild(checkboxWrapper);
+      container.appendChild(wrapper);
+      }
+  }
+  calculateTotalCharge();
+  translateUI(currentLang);
+  translateVehicleFields();
+}
+
+function updateElectricityFields() {
+  const t = translations[currentLang];
+  const vehicleCountInput = document.getElementById('vehicleCount');
+  if (!vehicleCountInput || !vehicleCountInput.value) {
+    setTimeout(updateElectricityFields, 50);
+    return;
+  }
+  const vehicleCount = parseInt(vehicleCountInput.value, 10);
+  const container = document.getElementById('electricityContainer');
+  const currentSelections = {};
+  for (let i = 1; i <= vehicleCount; i++) {
+    const existing = document.getElementById(`vehicleElectricity${i}`);
+    if (existing) currentSelections[i] = existing.value;
+  }
+  container.innerHTML = '';
+  for (let i = 1; i <= vehicleCount; i++) {
+    const wrapper = document.createElement('div');
+    const label = document.createElement('label');
+    label.textContent = t.electricityLevel.replace('{i}', i);
+    label.className = 'block text-sm font-medium text-gray-700 mb-1';
+    label.setAttribute('for', `vehicleElectricity${i}`);
+    const select = document.createElement('select');
+    select.id = `vehicleElectricity${i}`;
+    select.required = true;
+    select.className = 'w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer';
+    const placeholderText = t.selectElectricity;
+    select.innerHTML = `
+      <option value="" disabled ${electricitySelections[i] ? '' : 'selected'} hidden>${placeholderText}</option>
+      <option value="0" data-amount="4">4A - 900W (0\u20ac/24h)</option>
+      <option value="5" data-amount="7">7A - 1600W (+5\u20ac/24h)</option>
+      <option value="10" data-amount="10">10A - 2200W (+10\u20ac/24h)</option>
+    `;
+    if (electricitySelections[i]) select.value = electricitySelections[i];
+    else if (currentSelections[i]) select.value = currentSelections[i];
+    select.addEventListener('change', (e) => {
+      electricitySelections[i] = e.target.value;
+      calculateTotalCharge();
+    });
+    wrapper.appendChild(label);
+    wrapper.appendChild(select);
+    container.appendChild(wrapper);
+  }
+  calculateTotalCharge();
+}
+
+function initStepNavigation() {
+  const steps = Array.from(document.querySelectorAll('.form-step'));
+  let currentStep = 0;
+  function showStep(index) {
+    steps.forEach((step, i) => step.classList.toggle('hidden', i !== index));
+    if (index === 2) updateElectricityFields();
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.matches('[data-next]')) {
+      const currentStepEl = steps[currentStep];
+      const inputs = currentStepEl.querySelectorAll('input, select, textarea');
+      for (const input of inputs) {
+        if (!input.checkValidity()) { input.reportValidity(); return; }
+      }
+      if (currentStep < steps.length - 1) { currentStep++; showStep(currentStep); }
+    }
+    if (e.target.matches('[data-prev]')) {
+      if (currentStep > 0) { currentStep--; showStep(currentStep); }
+    }
+  });
+  showStep(currentStep);
+}
+
+document.getElementById('vehicleType').addEventListener('change', (e) => {
+const isCaravan = e.target.value === 'Caravan';
+const confirmation = document.getElementById('caravanConfirmation');
+const checkbox = document.getElementById('caravanConsent');
+confirmation.classList.toggle('hidden', !isCaravan);
+checkbox.required = isCaravan;
+checkbox.checked = false;
+});
+
+const applianceData = [
+  { nameKey: "Laptop", watt: 65, amps: 0.3 },
+  { nameKey: "TV", watt: 120, amps: 0.55 },
+  { nameKey: "Fridge", watt: 300, amps: 1.5 },
+  { nameKey: "Microwave", watt: 850, amps: 3.6 },
+  { nameKey: "Heater", watt: 1500, amps: 6.5 },
+  { nameKey: "Coffee machine", watt: 1600, amps: 7 },
+  { nameKey: "AC", watt: 1500, amps: 6.5}
+];
+
+const applianceList = document.getElementById("appliance-list");
+const totalWattsEl = document.getElementById("total-watts");
+const totalAmpsEl = document.getElementById("total-amps");
+const voltage = 230;
+let appliances = applianceData.map(app => ({ ...app, selected: false }));
+
+function updateTotals() {
+const totalWatts = appliances.reduce((sum, a) => sum + (a.selected ? a.watt : 0), 0);
+const totalAmps = totalWatts / voltage;
+totalWattsEl.textContent = totalWatts;
+totalAmpsEl.textContent = totalAmps.toFixed(2);
+}
+
+function renderAppliances() {
+  applianceList.innerHTML = "";
+  const t = translations[currentLang];
+  appliances.forEach((appliance, i) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = `w-full text-left px-4 py-2 rounded-xl border transition-all font-medium ${
+      appliance.selected
+        ? "bg-green-600 text-white border-green-700"
+        : "bg-white text-gray-800 border-gray-300 hover:bg-gray-100"
+    }`;
+    const translatedName = t.applianceNames[appliance.nameKey] || appliance.nameKey;
+    item.innerHTML = `${translatedName}`;
+    item.onclick = () => {
+      appliances[i].selected = !appliances[i].selected;
+      renderAppliances();
+      updateTotals();
+    };
+    applianceList.appendChild(item);
+  });
+}
+
+  renderAppliances();
+  updateTotals();
+
+// ============================================================
+//  DATE TIME PICKERS + LENGTH RESTRICTION LOGIC
+// ============================================================
+
+let arrivalDisabledDates = [];
+let departureDisabledDates = [];
+let arrivalTimeRestrictions = {};
+let globalAvailability = { start: "00:00", end: "23:59" };
+let lengthRestrictions = [];
+// Free pitches per pool, written by the pitch engine (see findCapacityShortfall below). null = nothing scarce.
+let lengthPools = null;
+// Until what time a stay of a length may LEAVE on a date, written by the pitch engine: [{date, length, latest}].
+let departureLimits = [];
+// The campsite's time zone. Keep in sync with CAMPSITE_TZ in clock.php.
+const CAMPSITE_TZ = 'Europe/Rome';
+
+// "Now" as seen on a clock at the campsite. A plain new Date() uses the
+// visitor's own time zone, so someone in London or New York could see
+// yesterday's date as bookable (or today's as already past). We ask Intl for
+// the Rome wall-clock fields and build a Date from them; its local getters
+// (getDate, getHours, ...) then return Rome values, which is what the rest of
+// the page expects because every date on the page is plain wall-clock text.
+function campsiteNow() {
+  try {
+    const parts = {};
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: CAMPSITE_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date()).forEach(p => { parts[p.type] = p.value; });
+    return new Date(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+  } catch (e) {
+    return new Date(); // Intl unavailable: fall back to the visitor's clock
+  }
+}
+
+let currentDate = campsiteNow();
+let selectedDate = campsiteNow();
+let activeField = '';
+
+function formatDateToStr(date) {
+  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+}
+
+// ============================================================
+//  PATCH 1: Central helper — time-aware length restriction check
+// ============================================================
+/**
+ * Returns true if 'restr' blocks a stay from stayArrival to stayDeparture.
+ *
+ * Without startTime/endTime → whole-day block (legacy).
+ * With startTime/endTime → blocks only if the guest is physically
+ * present during the restriction window on any overlapping day.
+ *
+ *   Arrival day  : guest present from arrivalTime → 23:59
+ *   Departure day: guest present from 00:00 → departureTime
+ *   Intermediate : guest present all day (00:00 → 23:59)
+ */
+function doesRestrictionBlockStay(restr, stayArrival, stayDeparture) {
+    const rStart = parseDateFromInput(restr.startDate);
+    const rEnd   = parseDateFromInput(restr.endDate);
+    if (!rStart || !rEnd) return false;
+
+    rStart.setHours(0, 0, 0, 0);
+    rEnd.setHours(23, 59, 59, 999);
+
+    // Normalise stay dates to midnight for day-level comparison
+    const arrNorm = new Date(stayArrival);  arrNorm.setHours(0, 0, 0, 0);
+    const depNorm = new Date(stayDeparture); depNorm.setHours(0, 0, 0, 0);
+
+    // No date overlap at all → not blocked
+    if (arrNorm > rEnd || depNorm < rStart) return false;
+
+    // No time window → whole-day block (legacy behaviour)
+    if (!restr.startTime || !restr.endTime) return true;
+
+    // ── Time-aware check: walk each overlapping day ──
+    const first = new Date(Math.max(rStart.getTime(), arrNorm.getTime()));
+    const last  = new Date(Math.min(rEnd.getTime(),   depNorm.getTime()));
+    const cur   = new Date(first);
+
+    while (cur <= last) {
+        const isArrDay = cur.getTime() === arrNorm.getTime();
+        const isDepDay = cur.getTime() === depNorm.getTime();
+
+        // Guest presence on this calendar day as HH:MM
+        const guestFrom = isArrDay
+            ? String(stayArrival.getHours()).padStart(2, '0') + ':' +
+              String(stayArrival.getMinutes()).padStart(2, '0')
+            : '00:00';
+        const guestUntil = isDepDay
+            ? String(stayDeparture.getHours()).padStart(2, '0') + ':' +
+              String(stayDeparture.getMinutes()).padStart(2, '0')
+            : '23:59';
+
+        // Overlap: guest is still there when restriction starts
+        //          AND guest arrived before restriction ends
+        if (guestFrom < restr.endTime && guestUntil > restr.startTime) {
+            return true;
+        }
+
+        cur.setDate(cur.getDate() + 1);
+    }
+
+    return false;
+}
+
+
+document.addEventListener('DOMContentLoaded', async () => {
+  let configLoaded = false;
+
+  try {
+    const res = await fetch('config2.php');
+    if (!res.ok) throw new Error("Invalid response");
+    const data = await res.json();
+    if (!data) throw new Error("Empty config");
+
+    arrivalDisabledDates = data.arrivalDisabledDates || [];
+    departureDisabledDates = data.departureDisabledDates || [];
+    arrivalTimeRestrictions = data.arrivalTimeRestrictions || [];
+    globalAvailability = data.globalAvailability || globalAvailability;
+    lengthRestrictions = data.lengthRestrictions || [];
+    lengthPools = data.lengthPools || null;
+    departureLimits = data.departureLimits || [];
+
+    configLoaded = true;
+
+    document.getElementById('arrivalDateTime').addEventListener('click', () => {
+      if (!configLoaded) { alert("\u2699\ufe0f Please wait \u2014 loading reservation data..."); return; }
+      showDatePicker('arrival');
+    });
+
+    document.getElementById('departureDateTime').addEventListener('click', () => {
+      if (!configLoaded) { alert("\u2699\ufe0f Please wait \u2014 loading reservation data..."); return; }
+      showDatePicker('departure');
+    });
+
+    document.querySelector("#datePicker button[type=button]").addEventListener('click', async (e) => {
+      e.preventDefault();
+      const isArrival = activeField === 'arrivalDateTime';
+
+    if (isArrival && (!hourWasPicked || !minuteWasPicked)) {
+        alert(tAlert("selectHourMinute"));
+        return;
+    }
+
+      const isValid =
+        selectedDate &&
+        !isNaN(selectedDate.getTime()) &&
+        typeof selectedDate.getHours() === 'number' &&
+        typeof selectedDate.getMinutes() === 'number';
+
+      if (!isValid) { alert(tAlert("selectAll")); return; }
+
+      if (selectedDate && isDateDisabled(selectedDate, isArrival)) {
+        alert(tAlert("unavailable"));
+        selectedDate = null;
+        resetTimePickFlags();
+        return;
+      }
+
+      // Departure must give a 1-9 day stay relative to the arrival.
+      if (!isArrival) {
+        const arrivalDate = parseDateFromInput(document.getElementById('arrivalDateTime').value);
+        if (!isValidStay(arrivalDate, selectedDate)) {
+          alert(tAlert("invalidRange"));
+          return;
+        }
+      }
+
+      updateInputField();
+      hideDatePicker();
+
+      if (isArrival) {
+        if (!lengthRestrictions || lengthRestrictions.length === 0) {
+          try {
+            const reload = await fetch('config2.php');
+            const d2 = await reload.json();
+            lengthRestrictions = d2.lengthRestrictions || [];
+            lengthPools = d2.lengthPools || null;
+            departureLimits = d2.departureLimits || [];
+          } catch (err) { console.warn("\u26a0\ufe0f Could not reload restriction data:", err); }
+        }
+
+        setTimeout(() => {
+          const restricted = !validateLengthAvailability();
+          if (restricted) {
+            showLengthRestrictionModal(
+              "\u26a0\ufe0f One or more vehicle lengths are unavailable for the selected arrival date range."
+            );
+          }
+        }, 250);
+      }
+    });
+
+    populateCalendar(currentDate);
+  } catch (e) {
+    console.error("Failed to load config2.php", e);
+    document.getElementById('configError').style.display = 'block';
+  }
+
+  ['arrivalDateTime', 'departureDateTime', 'vehicleCount', 'electricity', 'caravanConsent'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', calculateTotalCharge);
+  });
+
+  document.getElementById('arrivalDateTime').addEventListener('change', () => {
+    const arrivalDate = parseDateFromInput(document.getElementById('arrivalDateTime').value);
+    const departureInput = document.getElementById('departureDateTime');
+    const departureDate = parseDateFromInput(departureInput.value);
+
+    if (arrivalDate && departureDate) {
+      const updatedDeparture = new Date(
+        departureDate.getFullYear(), departureDate.getMonth(), departureDate.getDate(),
+        arrivalDate.getHours(), arrivalDate.getMinutes()
+      );
+      const dateStr = `${String(updatedDeparture.getDate()).padStart(2, '0')}/${String(updatedDeparture.getMonth() + 1).padStart(2, '0')}/${updatedDeparture.getFullYear()}`;
+      const timeStr = `${String(updatedDeparture.getHours()).padStart(2, '0')}:${String(updatedDeparture.getMinutes()).padStart(2, '0')}`;
+      if (activeField === 'departureDateTime') selectedDate = updatedDeparture;
+      departureInput.value = `${dateStr} ${timeStr}`;
+    }
+  });
+});
+
+
+function showDatePicker(field) {
+  // Departure is only meaningful relative to an arrival, so require one first.
+  if (field === 'departure' && !parseDateFromInput(document.getElementById('arrivalDateTime').value)) {
+    alert(tAlert("arrivalFirst"));
+    return;
+  }
+  activeField = field + 'DateTime';
+  timeWasPicked = false;
+  const input = document.getElementById(activeField);
+  const parsed = parseDateFromInput(input.value);
+  if (parsed && !isNaN(parsed.getTime()) && !isDateDisabled(parsed, field === 'arrival')) {
+    selectedDate = parsed;
+  } else {
+    let candidate = campsiteNow();
+    if (field === 'departure') {
+      // Start the departure calendar on the day after arrival (the earliest valid choice),
+      // not on today, which may be before the arrival.
+      const arrivalDate = parseDateFromInput(document.getElementById('arrivalDateTime').value);
+      candidate = new Date(arrivalDate.getFullYear(), arrivalDate.getMonth(), arrivalDate.getDate() + 1,
+                           arrivalDate.getHours(), arrivalDate.getMinutes());
+    }
+    if (isDateDisabled(candidate, field === 'arrival')) {
+      const next = findNextEnabledDate(candidate, field === 'arrival');
+      if (next) selectedDate = next; else selectedDate = null;
+    } else { selectedDate = candidate; }
+  }
+
+  currentDate = new Date(selectedDate);
+  document.getElementById('datePicker').style.display = 'flex';
+  document.getElementById('datePickerBackdrop').style.display = 'block';
+  populateCalendar(currentDate);
+  const timeContainer = document.getElementById('timePickerContainer');
+  if (field === 'arrival') {
+    timeContainer.style.display = 'flex';
+    populateTimePicker();
+    highlightSelectedTime();
+  } else {
+    timeContainer.style.display = 'none';
+    document.getElementById('hourPicker').innerHTML = '';
+    document.getElementById('minutePicker').innerHTML = '';
+  }
+}
+
+function isGloballyAvailable(hour, minute) {
+  const slotTime = hour.toString().padStart(2, '0') + ":" + minute.toString().padStart(2, '0');
+  return slotTime >= globalAvailability.start && slotTime <= globalAvailability.end;
+}
+
+// The vehicle lengths chosen in step 2, as numbers, e.g. [7.8].
+function selectedVehicleLengths() {
+  const count = parseInt(document.getElementById('vehicleCount')?.value || 0, 10);
+  const lengths = [];
+  for (let i = 1; i <= count; i++) {
+    const value = parseFloat(document.getElementById(`vehicleLength${i}`)?.value);
+    if (!isNaN(value)) lengths.push(value);
+  }
+  return lengths;
+}
+
+// ============================================================
+//  GROUP CAPACITY: can the pitches left hold ALL the vehicles of the booking?
+// ============================================================
+// lengthRestrictions answers "is there still ONE pitch for this length?". A group needs more, and lengths share
+// pitches: the 7.5 m pitches are the overflow of a 7.0 m vehicle AND the own pitches of 7.2-7.4 m vehicles, so
+// counting each length on its own would count the same pitch twice. The engine therefore sends the pitches grouped
+// in POOLS that never overlap (config2.php: lengthPools):
+//     buckets: [{lengths: ["7.0"], own: [5, 6], overflow: [2], reserve: 1}, ...]   pool numbers each length group may use,
+//                                                                      and the overflow pitches it must leave free
+//     nights:  [{startDate, endDate, free: [0, 0, 2, ...]}]            free pitches per pool, per run of nights
+//     reserve: 1                                                       default reserve when a group states none
+// A vehicle may take a pitch of one of its OWN pools, or of an OVERFLOW pool, but the vehicles of one length group may
+// overflow only as far as (free overflow pitches - its reserve) allows, counted BEFORE this booking: the reserve protects
+// the vehicles that own those pitches, and a vehicle of the same booking that owns one is no reason to refuse.
+// The last own pitch is kept back too (owner's rule of 29/11/2026): when NO pitch of a group's overflow pools is free, its vehicles
+// may take at most (own pitches free - 1) of their own pitches, so a group never takes the pitch the engine refuses a single guest.
+// A night that is not listed has plenty. A stay sleeps the nights from the arrival day up to, not including, the
+// departure day.
+
+// The most vehicles of the booking that can be placed on one night. $vehicles = a bucket index per vehicle,
+// $free = free pitches per pool. Tries every placement (at most 4 vehicles, a handful of pools: instant), so the
+// answer does not depend on the order of the vehicles.
+function maxVehiclesPlaced(vehicles, free, buckets, reserve) {
+  // How many vehicles of each length group may overflow, judged on the free counts before the booking.
+  const mayOverflow = buckets.map(b =>
+    Math.max(0, b.overflow.reduce((sum, pool) => sum + free[pool], 0) - (b.reserve ?? reserve)));   // each group's own reserve, else the default
+  // How many vehicles of each length group may take an OWN pitch: all of them, unless nothing is free above, in which case the last own pitch stays.
+  const mayOwn = buckets.map(b => {
+    const overflowFree = b.overflow.reduce((sum, pool) => sum + free[pool], 0);
+    if (overflowFree > 0) return Infinity;
+    return Math.max(0, b.own.reduce((sum, pool) => sum + free[pool], 0) - 1);
+  });
+  const used = free.map(() => 0);                 // pitches this booking has taken in each pool so far
+  const overflowed = buckets.map(() => 0);        // vehicles of each group placed on overflow so far
+  const ownTaken = buckets.map(() => 0);          // vehicles of each group placed on an own pitch so far
+  let best = 0;
+
+  function place(i, placed) {
+    best = Math.max(best, placed);
+    if (i === vehicles.length || best === vehicles.length) return;
+    const bucket = vehicles[i];
+    if (ownTaken[bucket] < mayOwn[bucket]) {
+      for (const pool of buckets[bucket].own) {
+        if (used[pool] < free[pool]) {
+          used[pool]++; ownTaken[bucket]++;
+          place(i + 1, placed + 1);
+          used[pool]--; ownTaken[bucket]--;
+        }
+      }
+    }
+    if (overflowed[bucket] < mayOverflow[bucket]) {
+      for (const pool of buckets[bucket].overflow) {
+        if (used[pool] < free[pool]) {
+          used[pool]++; overflowed[bucket]++;
+          place(i + 1, placed + 1);
+          used[pool]--; overflowed[bucket]--;
+        }
+      }
+    }
+    place(i + 1, placed);                          // this vehicle gets no pitch: how many can the others still place?
+  }
+  place(0, 0);
+  return best;
+}
+
+// null when the whole group fits on every night of the stay, otherwise {wanted, fit, lengths}: how many vehicles
+// the booking has, how many of them fit on the tightest night, and the lengths for the message.
+function findCapacityShortfall(arrival, departure) {
+  if (!arrival || !departure || !lengthPools || !Array.isArray(lengthPools.nights)) return null;
+  const buckets = lengthPools.buckets || [];
+
+  // 1. Each vehicle -> its length group. The match is on tenths of a metre (7.0 -> 70), so 7 and "7.0" agree.
+  const chosen = selectedVehicleLengths();
+  const vehicles = [];
+  for (const len of chosen) {
+    const key = Math.round(len * 10);
+    const bucket = buckets.findIndex(b => b.lengths.some(l => Math.round(parseFloat(l) * 10) === key));
+    if (bucket >= 0) vehicles.push(bucket);       // a length no group covers is not checked here
+  }
+  if (vehicles.length === 0) return null;
+
+  // 2. The nights of the stay, as days at midnight.
+  const firstNight = new Date(arrival);      firstNight.setHours(0, 0, 0, 0);
+  const departureDay = new Date(departure);  departureDay.setHours(0, 0, 0, 0);
+
+  // 3. Every listed run that shares a night with the stay: the tightest one decides.
+  let fit = vehicles.length;
+  for (const run of lengthPools.nights) {
+    const start = parseDateFromInput(run.startDate);
+    const end = parseDateFromInput(run.endDate);
+    if (!start || !end || !Array.isArray(run.free)) continue;
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+    if (start >= departureDay || end < firstNight) continue;   // no night in common with the stay
+    fit = Math.min(fit, maxVehiclesPlaced(vehicles, run.free, buckets, lengthPools.reserve ?? 1));
+  }
+  return fit < vehicles.length
+    ? { wanted: vehicles.length, fit, lengths: chosen.map(l => `${l.toFixed(1)} m`).join(', ') }
+    : null;
+}
+
+// The popup content for a shortfall, in the visitor's language: same shape as the other length messages.
+function capacityShortfallMessage(shortfall) {
+  const t = translations[currentLang]?.lengthRestriction || translations.en.lengthRestriction;
+  const template = t.capacityMessage || translations.en.lengthRestriction.capacityMessage;
+  return {
+    valid: false,
+    title: t.title,
+    message: template
+      .replace("{count}", shortfall.wanted)
+      .replace("{fit}", shortfall.fit)
+      .replace("{lengths}", shortfall.lengths)
+  };
+}
+
+// Departure limits written by the pitch engine (config2.php: departureLimits, [{date, length, latest}]).
+// A pitch that is free tonight may get its next guest tomorrow at 15:30: a stay of that length that LEAVES on that
+// date after 15:30 is refused. Only the departure counts (the timed length rules above look at every moment the guest
+// is on site, which would also refuse people who ARRIVE that afternoon on another pitch).
+// The departure field holds a DATE only (the server stores it as midnight): a stay is counted in 24-hour periods, so the
+// guest leaves at the time of day he arrived. The limit is therefore judged on the ARRIVAL's time of day, on the date of
+// the departure: arriving at 17:00 and leaving on the 5th means leaving at 17:00 on the 5th.
+// null when nothing is wrong, otherwise {date, latest, lengths}: the date of the departure, the tightest limit that
+// applies to the chosen vehicles and the lengths concerned, for the message.
+function findDepartureLimit(arrival, departure) {
+  if (!arrival || !departure || isNaN(arrival.getTime()) || isNaN(departure.getTime()) || !Array.isArray(departureLimits) || departureLimits.length === 0) return null;
+  const pad = n => String(n).padStart(2, '0');
+  const date = `${pad(departure.getDate())}/${pad(departure.getMonth() + 1)}/${departure.getFullYear()}`;
+  const time = `${pad(arrival.getHours())}:${pad(arrival.getMinutes())}`;   // the departure's time of day = the arrival's
+  const chosen = selectedVehicleLengths();
+
+  // 'HH:MM' strings compare in time order, so `time > limit.latest` means "leaves too late".
+  const hits = departureLimits.filter(l =>
+    l.date === date && time > l.latest && chosen.some(len => Math.abs(len - parseFloat(l.length)) < 0.001));
+  if (hits.length === 0) return null;
+
+  return {
+    date,
+    latest: hits.map(l => l.latest).sort()[0],
+    lengths: [...new Set(hits.map(l => `${parseFloat(l.length).toFixed(1)} m`))].join(', ')
+  };
+}
+
+// The popup content for a departure that is too late, in the visitor's language: same shape as the other length messages.
+function departureLimitMessage(limit) {
+  const t = translations[currentLang]?.lengthRestriction || translations.en.lengthRestriction;
+  const template = t.departureLimitMessage || translations.en.lengthRestriction.departureLimitMessage;
+  return {
+    valid: false,
+    title: t.title,
+    message: template
+      .replace(/\{lengths\}/g, limit.lengths)
+      .replace(/\{date\}/g, limit.date)
+      .replace(/\{latest\}/g, limit.latest)
+  };
+}
+
+// The TIMED length rules (those with startTime/endTime, written by the pitch engine or by hand in Blocco Date) that
+// apply to the chosen vehicle lengths on one calendar day. Rules without times are not included on purpose: they block
+// the whole day and keep their own message (hideDatePicker); removing every time slot for them would leave the grid empty.
+// Cached: isTimeAllowed() runs about 1,440 times each time the time grid is drawn, and the answer only changes when the
+// day, the lengths or the loaded rules change.
+let timedRulesCache = { key: null, rules: [] };
+function timedLengthRulesFor(day) {
+  const lengths = selectedVehicleLengths();
+  const key = `${day.getTime()}|${lengths.join(',')}|${(lengthRestrictions || []).length}`;
+  if (timedRulesCache.key === key) return timedRulesCache.rules;
+
+  const rules = (lengthRestrictions || []).filter(r => {
+    if (!r.startTime || !r.endTime) return false;
+    // A NIGHT window (it starts after reception closes: the engine's way to refuse the stays that SLEEP a blocked night while a guest
+    // who only leaves that day is accepted) is not an arrival-hours window. Hiding every slot for it would leave the guest with an
+    // empty list of hours and no way to confirm; the date is left alone and the "pitch not available" popup explains it.
+    if (globalAvailability && r.startTime > globalAvailability.end) return false;
+    const ruleLength = parseFloat(r.length);
+    if (isNaN(ruleLength) || !lengths.some(v => Math.abs(v - ruleLength) < 0.001)) return false;
+    const first = parseDateFromInput(r.startDate);
+    const last  = parseDateFromInput(r.endDate);
+    if (!first || !last) return false;
+    last.setHours(23, 59, 59, 999);
+    return day >= first && day <= last;          // the rule covers this day
+  });
+  timedRulesCache = { key, rules };
+  return rules;
+}
+
+function isTimeAllowed(hour, minute) {
+  if (activeField !== 'arrivalDateTime') return false;
+  const dateStr = `${String(selectedDate.getDate()).padStart(2, '0')}/${String(selectedDate.getMonth() + 1).padStart(2, '0')}/${selectedDate.getFullYear()}`;
+  const slotTime = hour.toString().padStart(2, '0') + ":" + minute.toString().padStart(2, '0');
+  if (!isGloballyAvailable(hour, minute)) return false;
+
+  // Arrival hours of the date (the same for every length).
+  if (arrivalTimeRestrictions[dateStr] &&
+      !arrivalTimeRestrictions[dateStr].some(({ start, end }) => slotTime >= start && slotTime <= end)) {
+    return false;
+  }
+
+  // Arrival hours of the chosen LENGTHS: a timed rule such as 08:30-11:30 hides the slots inside its window.
+  // The slot is judged as a guest who arrives then and is on site until the end of that day, which is how the form
+  // already judges an arrival (doesRestrictionBlockStay), without looking at the following days.
+  const day = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+  const rules = timedLengthRulesFor(day);
+  if (rules.length > 0) {
+    const arrival = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute);
+    const endOfDay = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 23, 59);
+    if (rules.some(r => doesRestrictionBlockStay(r, arrival, endOfDay))) return false;
+  }
+  return true;
+}
+
+
+function populateCalendar(date) {
+  const body = document.getElementById('calendarBody');
+  body.innerHTML = '';
+  document.getElementById('currentMonthYear').textContent = `${date.toLocaleString('default', { month: 'long' })} ${date.getFullYear()}`;
+  const firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+  const totalDays = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  let day = 1;
+  const currentDisabledDates = activeField === 'arrivalDateTime' ? arrivalDisabledDates : departureDisabledDates;
+
+  for (let row = 0; row < 6; row++) {
+    const tr = body.insertRow();
+    for (let col = 0; col < 7; col++) {
+      const td = tr.insertCell();
+      if ((row === 0 && col < firstDay) || day > totalDays) {
+        td.innerHTML = '';
+      } else {
+        const dateStr = `${String(day).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+        td.textContent = day;
+        const today = campsiteNow(); today.setHours(0, 0, 0, 0);
+        const thisDate = new Date(date.getFullYear(), date.getMonth(), day); thisDate.setHours(0, 0, 0, 0);
+        let isDisabled = thisDate < today || currentDisabledDates.includes(dateStr);
+
+        if (!isDisabled && activeField === 'departureDateTime') {
+          const arrivalInput = document.getElementById('arrivalDateTime').value;
+          const arrivalDate = parseDateFromInput(arrivalInput);
+          // Grey out every day that would not give a 1-9 day stay.
+          if (arrivalDate && !isValidStay(arrivalDate, thisDate)) isDisabled = true;
+        }
+
+        if (isDisabled) {
+          td.classList.add('disabled-date');
+        } else {
+          if (selectedDate.getDate() === day && selectedDate.getMonth() === date.getMonth() && selectedDate.getFullYear() === date.getFullYear()) {
+            td.classList.add('selected');
+          }
+          (function (d) {
+  td.addEventListener('click', () => {
+    const base = new Date(currentDate.getFullYear(), currentDate.getMonth(), d);
+    if (activeField === 'departureDateTime') {
+      const arrivalInput = document.getElementById('arrivalDateTime').value;
+      const arrivalDate = parseDateFromInput(arrivalInput);
+      const h = arrivalDate ? arrivalDate.getHours() : 0;
+      const m = arrivalDate ? arrivalDate.getMinutes() : 0;
+      selectedDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, m);
+      document.getElementById('hourPicker').innerHTML = '';
+      document.getElementById('minutePicker').innerHTML = '';
+    } else {
+      outer: for (let h = 0; h < 24; h++) {
+        for (let m = 0; m < 60; m += 15) {
+          if (isTimeAllowed(h, m)) {
+            selectedDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, m);
+            break outer;
+          }
+        }
+      }
+      populateTimePicker();
+      highlightSelectedTime();
+    }
+    updateInputField();
+    populateCalendar(currentDate);
+  });
+})(day);
+        }
+        day++;
+      }
+    }
+  }
+}
+
+
+function populateTimePicker() {
+  const hourPicker = document.getElementById('hourPicker');
+  const minutePicker = document.getElementById('minutePicker');
+  hourPicker.innerHTML = '';
+  minutePicker.innerHTML = '';
+
+  for (let h = 0; h < 24; h++) {
+    if (!Array.from({ length: 60 }, (_, i) => i).some(min => isTimeAllowed(h, min))) continue;
+    const el = document.createElement('div');
+    el.textContent = h.toString().padStart(2, '0');
+    el.className = 'time-item' + (hourWasPicked && selectedDate.getHours() === h ? ' selected' : '');
+    el.onclick = () => selectTime(h, true);
+    hourPicker.appendChild(el);
+  }
+
+  const hour = selectedDate.getHours();
+  let hasValidMinute = false;
+  for (let m = 0; m < 60; m += 15) {
+    if (!isTimeAllowed(hour, m)) continue;
+    hasValidMinute = true;
+    const el = document.createElement('div');
+    el.textContent = m.toString().padStart(2, '0');
+    el.className = 'time-item' + (minuteWasPicked && selectedDate.getMinutes() === m ? ' selected' : '');
+    el.onclick = () => selectTime(m, false);
+    minutePicker.appendChild(el);
+  }
+  if (!hasValidMinute) minuteWasPicked = false;
+}
+
+
+let hourWasPicked = false;
+let minuteWasPicked = false;
+
+function selectTime(value, isHour) {
+  if (isHour) {
+    hourWasPicked = true;
+    const h = value;
+    let found = false;
+    for (let m = 0; m < 60; m += 15) {
+      if (isTimeAllowed(h, m)) {
+        selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), h, m);
+        found = true;
+        break;
+      }
+    }
+    if (!found) selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), h, 0);
+    minuteWasPicked = false;
+    highlightSelectedTime();
+    populateTimePicker();
+  } else {
+    minuteWasPicked = true;
+    selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), selectedDate.getHours(), value);
+    highlightSelectedTime();
+    updateInputField();
+  }
+}
+
+function resetTimePickFlags() {
+  hourWasPicked = false;
+  minuteWasPicked = false;
+}
+
+function highlightSelectedTime() {
+  document.querySelectorAll('#hourPicker .time-item').forEach(div => {
+    const isSelected = hourWasPicked && parseInt(div.textContent, 10) === selectedDate.getHours();
+    div.classList.toggle('selected', isSelected);
+    if (isSelected) div.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+  document.querySelectorAll('#minutePicker .time-item').forEach(div => {
+    const isSelected = minuteWasPicked && parseInt(div.textContent, 10) === selectedDate.getMinutes();
+    div.classList.toggle('selected', isSelected);
+    if (isSelected) div.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+}
+
+// Number of billable days between two Date objects, counted as whole calendar
+// days (arrival date -> departure date). The old formula divided a millisecond
+// difference by 24h; across a daylight-saving change a "day" is 23h or 25h, so
+// a 2-night stay could come out as 3 days. Date.UTC() ignores time zones and
+// DST, so the result is identical in every browser and matches form_to_db.php.
+function stayDurationDays(arrival, departure) {
+  const a = Date.UTC(arrival.getFullYear(), arrival.getMonth(), arrival.getDate());
+  const d = Date.UTC(departure.getFullYear(), departure.getMonth(), departure.getDate());
+  return Math.round((d - a) / 86400000);
+}
+
+// Single source of truth for "is this stay allowed?": between 1 and 9 whole
+// calendar days. Every check (calendar, auto-clear, price, submit) calls this,
+// so the rule cannot drift between places.
+function isValidStay(arrival, departure) {
+  if (!arrival || !departure || isNaN(arrival.getTime()) || isNaN(departure.getTime())) return false;
+  const days = stayDurationDays(arrival, departure);
+  return days >= 1 && days <= 9;
+}
+
+// Called whenever the arrival changes. If the departure already chosen no longer
+// fits (before the new arrival, or more than 9 days after it), clear it so the
+// user must pick it again, and refresh the price.
+function clearDepartureIfInvalid() {
+  const departureInput = document.getElementById('departureDateTime');
+  if (!departureInput.value) return;
+  const arrival = parseDateFromInput(document.getElementById('arrivalDateTime').value);
+  const departure = parseDateFromInput(departureInput.value);
+  if (!isValidStay(arrival, departure)) {
+    departureInput.value = '';
+    calculateTotalCharge();
+  }
+}
+
+function parseDateFromInput(input) {
+  if (!input) return null;
+  const fullMatch = input.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
+  if (!fullMatch) return null;
+  const [, dd, mm, yyyy, hh, min] = fullMatch;
+  const hour = hh ? parseInt(hh) : 0;
+  const minute = min ? parseInt(min) : 0;
+  return new Date(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd), hour, minute);
+}
+
+function showLengthRestrictionModal(messageObj) {
+  const modal = document.getElementById("lengthRestrictionModal");
+  const msg = document.getElementById("lengthRestrictionMessage");
+  const title = modal.querySelector("h2");
+  if (typeof messageObj === "string") {
+    msg.innerHTML = messageObj.replace(/\n/g, "<br>");
+  } else {
+    msg.innerHTML = messageObj.message?.replace(/\n/g, "<br>") || "";
+    if (messageObj.title) title.textContent = messageObj.title;
+  }
+  document.getElementById("datePickerBackdrop").style.display = "none";
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  modal.scrollIntoView({ behavior: "smooth", block: "center" });
+  const closeBtn = document.getElementById("closeRestrictionModal");
+  if (closeBtn) closeBtn.focus();
+}
+
+function hideLengthRestrictionModal() {
+  const modal = document.getElementById("lengthRestrictionModal");
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const closeBtn = document.getElementById("closeRestrictionModal");
+  if (closeBtn) closeBtn.addEventListener("click", hideLengthRestrictionModal);
+});
+
+function updateInputField() {
+  if (!selectedDate || isNaN(selectedDate.getTime())) return;
+  const d = selectedDate;
+  const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const val = activeField === 'arrivalDateTime' ? `${dateStr} ${timeStr}` : `${dateStr}`;
+  const fieldEl = document.getElementById(activeField);
+  fieldEl.value = val;
+  if (activeField === 'arrivalDateTime') {
+    // Programmatic .value changes do not fire 'change' events, so re-check
+    // the departure explicitly here.
+    clearDepartureIfInvalid();
+  }
+  if (activeField === 'departureDateTime') {
+    const validator = document.getElementById('departureValidator');
+    if (validator) validator.value = val;
+    validateDateRange();
+  }
+}
+
+// ============================================================
+//  PATCHED: hideDatePicker — uses doesRestrictionBlockStay
+// ============================================================
+function hideDatePicker() {
+  const picker = document.getElementById('datePicker');
+  const backdrop = document.getElementById('datePickerBackdrop');
+
+  picker.style.opacity = '0';
+  backdrop.style.opacity = '0';
+
+  setTimeout(() => {
+    picker.style.display = 'none';
+    backdrop.style.display = 'none';
+    picker.style.opacity = '1';
+    backdrop.style.opacity = '1';
+
+    calculateTotalCharge();
+
+    // ====== ARRIVAL CHECK (PATCHED) ======
+    if (activeField === 'arrivalDateTime') {
+      const arrival = parseDateFromInput(document.getElementById("arrivalDateTime").value);
+      if (arrival && !isNaN(arrival.getTime())) {
+        const vehicleCount = parseInt(document.getElementById("vehicleCount")?.value || 0, 10);
+        const selectedLengths = [];
+        for (let i = 1; i <= vehicleCount; i++) {
+          const lengthEl = document.getElementById(`vehicleLength${i}`);
+          if (lengthEl && lengthEl.value) selectedLengths.push(parseFloat(lengthEl.value));
+        }
+
+        // For arrival-only check, assume minimum 24h stay
+        const tempDep = new Date(arrival);
+        tempDep.setDate(tempDep.getDate() + 1);
+
+        for (const restr of lengthRestrictions || []) {
+          const restrLength = parseFloat(restr.length);
+          if (isNaN(restrLength)) continue;
+          if (!selectedLengths.includes(restrLength)) continue;
+
+          if (doesRestrictionBlockStay(restr, arrival, tempDep)) {
+            const t = translations[currentLang]?.lengthRestriction || translations.en.lengthRestriction;
+            const formattedLength = `${restrLength.toFixed(1)} m`;
+
+            showLengthRestrictionModal({
+              valid: false,
+              message: t.message.replace("{lengths}", formattedLength),
+              title: t.title
+            });
+
+            document.getElementById("arrivalDateTime").value = "";
+            document.getElementById("departureDateTime").value = "";
+            return;
+          }
+        }
+
+        // Group bookings: enough pitches left for ALL the vehicles of this length on the arrival night?
+        const arrivalShortfall = findCapacityShortfall(arrival, tempDep);
+        if (arrivalShortfall) {
+          showLengthRestrictionModal(capacityShortfallMessage(arrivalShortfall));
+          document.getElementById("arrivalDateTime").value = "";
+          document.getElementById("departureDateTime").value = "";
+          return;
+        }
+
+        // The guest is editing the arrival and a departure is already chosen: judge the whole stay again (see runDepartureChecks).
+        const keptDeparture = parseDateFromInput(document.getElementById("departureDateTime").value);
+        if (keptDeparture) runDepartureChecks(arrival, keptDeparture);
+      }
+    }
+
+    // ====== DEPARTURE CHECK (PATCHED) ======
+    else if (activeField === 'departureDateTime') {
+      const arrival = parseDateFromInput(document.getElementById("arrivalDateTime").value);
+      const departure = parseDateFromInput(document.getElementById("departureDateTime").value);
+      if (arrival && departure) runDepartureChecks(arrival, departure);
+    }
+
+  }, 350);
+}
+
+// Every check that judges a whole stay (arrival AND departure): length blocks, group capacity, the engine's departure limit,
+// full dates. Returns true when the stay passes. Otherwise it shows the popup, clears the departure field and returns false.
+// Two callers: the guest confirms the departure (hideDatePicker), and the guest EDITS THE ARRIVAL while a departure is already
+// set. The departure limit depends on the arrival's time of day, so editing the arrival from 10:00 to 16:00 and keeping the
+// departure date changes the answer; without the second caller that edit slipped past every check until the submit button.
+function runDepartureChecks(arrival, departure) {
+  const t = translations[currentLang]?.lengthRestriction || translations.en.lengthRestriction;
+
+  const vehicleCount = parseInt(document.getElementById("vehicleCount")?.value || 0, 10);
+  const selectedLengths = [];
+  for (let i = 1; i <= vehicleCount; i++) {
+    const el = document.getElementById(`vehicleLength${i}`);
+    if (el && el.value) selectedLengths.push(parseFloat(el.value));
+  }
+
+  const relevantRestrictions = (lengthRestrictions || []).filter(r => {
+    const len = parseFloat(r.length);
+    return !isNaN(len) && selectedLengths.some(v => Math.abs(v - len) < 0.001);
+  });
+
+  let blockedDates = [];
+  for (const restr of relevantRestrictions) {
+    if (!doesRestrictionBlockStay(restr, arrival, departure)) continue;
+
+    const start = parseDateFromInput(restr.startDate);
+    const end = parseDateFromInput(restr.endDate);
+    if (!start || !end) continue;
+    start.setHours(0, 0, 0, 0);
+    end.setHours(23, 59, 59, 999);
+
+    let d = new Date(start);
+    while (d <= end) {
+      blockedDates.push(
+        `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+      );
+      d.setDate(d.getDate() + 1);
+    }
+  }
+
+  if (blockedDates.length > 0) {
+    const formattedLengths = selectedLengths.join(', ');
+    const finalMessage = appendBlockedDatesToMessage(
+      t.departureMessage.replace("{lengths}", formattedLengths),
+      [...new Set(blockedDates)].join(', ')
+    );
+
+    showLengthRestrictionModal({
+      valid: false,
+      message: finalMessage,
+      title: t.title
+    });
+
+    document.getElementById("departureDateTime").value = "";
+    return false;
+  }
+
+  // Group bookings: enough pitches left for ALL the vehicles of a length on EVERY night of the stay?
+  const departureShortfall = findCapacityShortfall(arrival, departure);
+  if (departureShortfall) {
+    showLengthRestrictionModal(capacityShortfallMessage(departureShortfall));
+    document.getElementById("departureDateTime").value = "";
+    return false;
+  }
+
+  // Does the pitch get its next guest before this stay would leave? (engine: departureLimits)
+  const lateDeparture = findDepartureLimit(arrival, departure);
+  if (lateDeparture) {
+    showLengthRestrictionModal(departureLimitMessage(lateDeparture));
+    document.getElementById("departureDateTime").value = "";
+    return false;
+  }
+
+  const rangeCheck = checkRangeForDisabledDates(arrival, departure);
+  if (!rangeCheck.valid) {
+    showLengthRestrictionModal(rangeCheck);
+    document.getElementById("departureDateTime").value = "";
+    return false;
+  }
+  return true;
+}
+
+
+function changeMonth(delta) {
+  const safeDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+  safeDate.setMonth(safeDate.getMonth() + delta);
+  currentDate = safeDate;
+  populateCalendar(currentDate);
+}
+
+// ============================================================
+//  PATCHED: checkRangeForDisabledDates — uses doesRestrictionBlockStay
+// ============================================================
+function checkRangeForDisabledDates(arrival, departure) {
+  if (!arrival || !departure) return { valid: true };
+
+  const vehicleCount = parseInt(document.getElementById("vehicleCount")?.value || 0, 10);
+  const selectedLengths = [];
+  for (let i = 1; i <= vehicleCount; i++) {
+    const el = document.getElementById(`vehicleLength${i}`);
+    if (el && el.value) selectedLengths.push(parseFloat(el.value));
+  }
+
+  const blocked = [];
+  const arrivalStrs = new Set(arrivalDisabledDates);
+  const departureStrs = new Set(departureDisabledDates);
+
+  const cur = new Date(arrival);
+  let isFirstDay = true;
+
+  while (cur <= departure) {
+    const dateStr = `${String(cur.getDate()).padStart(2, '0')}/${String(cur.getMonth() + 1).padStart(2, '0')}/${cur.getFullYear()}`;
+
+    if (isFirstDay && arrivalStrs.has(dateStr)) {
+      blocked.push(`${dateStr} (arrival not allowed)`);
+    }
+
+    const isLastDay = cur.getTime() === departure.getTime();
+
+    // A date in arrivalDisabledDates means "the night starting that day is full" (blocked by hand
+    // or automatically by the pitch engine). The DEPARTURE day is not a night of the stay, so a
+    // guest leaving on that date is not affected: only the nights between arrival and departure count.
+    if (!isFirstDay && !isLastDay && arrivalStrs.has(dateStr)) {
+      blocked.push(`${dateStr} (fully booked)`);
+    }
+
+    if (isLastDay && departureStrs.has(dateStr)) {
+      blocked.push(`${dateStr} (departure not allowed)`);
+    }
+
+    // Length restrictions — use the central helper for time-aware check
+    for (const restr of (lengthRestrictions || [])) {
+      const len = parseFloat(restr.length);
+      if (!selectedLengths.includes(len)) continue;
+
+      if (doesRestrictionBlockStay(restr, arrival, departure)) {
+        blocked.push(`${dateStr} (length restriction)`);
+        break;
+      }
+    }
+
+    isFirstDay = false;
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  if (blocked.length > 0) {
+    const hasFullyBooked = blocked.some(b => b.includes('fully booked'));
+    const fb = translations[currentLang]?.fullyBooked || translations.en.fullyBooked;
+    const lr = translations[currentLang]?.lengthRestriction || translations.en.lengthRestriction;
+
+    if (hasFullyBooked) {
+      return {
+        valid: false,
+        message: fb.message + `<br><br><strong>${fb.blockedLabel}:</strong> ${blocked.filter(b => b.includes('fully booked')).map(b => b.split(' ')[0]).join(', ')}`,
+        title: fb.title
+      };
+    }
+
+    const formattedLengths = selectedLengths.join(', ');
+    return {
+      valid: false,
+      message: lr.message.replace("{lengths}", formattedLengths) +
+        `<br><br><strong>Blocked dates:</strong> ${blocked.join(', ')}`,
+      title: lr.title
+    };
+  }
+
+  return { valid: true };
+}
+
+
+// ============================================================
+//  PATCHED: validateLengthAvailability — uses doesRestrictionBlockStay
+// ============================================================
+function validateLengthAvailability() {
+  const arrival = parseDateFromInput(document.getElementById("arrivalDateTime").value);
+  const departure = parseDateFromInput(document.getElementById("departureDateTime").value);
+
+  if (!arrival || !departure) return { valid: true, message: "" };
+
+  const vehicleCount = parseInt(document.getElementById("vehicleCount")?.value || 0);
+  const invalids = [];
+
+  for (let i = 1; i <= vehicleCount; i++) {
+    const el = document.getElementById(`vehicleLength${i}`);
+    if (!el) continue;
+    const selectedLength = parseFloat(el.value);
+    if (isNaN(selectedLength)) continue;
+
+    const restrictionsForLength = (lengthRestrictions || []).filter(r => {
+      const len = parseFloat(r.length);
+      return !isNaN(len) && Math.abs(len - selectedLength) < 0.001;
+    });
+
+    if (restrictionsForLength.length === 0) continue;
+
+    for (const restr of restrictionsForLength) {
+      if (doesRestrictionBlockStay(restr, arrival, departure)) {
+        invalids.push(`${selectedLength.toFixed(1)} m`);
+        break;
+      }
+    }
+  }
+
+  if (invalids.length > 0) {
+    return {
+      valid: false,
+      message: `These vehicle lengths are unavailable: ${invalids.join(", ")}`
+    };
+  }
+
+  // The pitch must still be there when the stay leaves (engine: departureLimits). Runs again at submit like the group check.
+  const lateDeparture = findDepartureLimit(arrival, departure);
+  if (lateDeparture) return departureLimitMessage(lateDeparture);
+
+  // Every length has at least one pitch; now check that the whole group fits. This runs again at submit, so
+  // changing the number of vehicles or a length after choosing the dates cannot slip through.
+  const shortfall = findCapacityShortfall(arrival, departure);
+  if (shortfall) return capacityShortfallMessage(shortfall);
+
+  return { valid: true, message: "" };
+}
+
+
+function validateDateRange() {
+  const arrivalInput = document.getElementById('arrivalDateTime').value;
+  const departureInput = document.getElementById('departureDateTime').value;
+  const arrivalDate = parseDateFromInput(arrivalInput);
+  const departureDate = parseDateFromInput(departureInput);
+  if (!arrivalDate || !departureDate || isNaN(arrivalDate.getTime()) || isNaN(departureDate.getTime())) return;
+  const durationDays = stayDurationDays(arrivalDate, departureDate);
+  if (durationDays > 9) {
+    alert("You cannot select a range longer than 9 days.");
+    document.getElementById('departureDateTime').value = "";
+    return false;
+  }
+  return true;
+}
+
+
+// Flat online reservation fee (once per booking). Shown to the customer and
+// charged via Stripe, but NOT sent to form_to_db.php — the DB keeps the
+// reservation total only. Keep in sync with fees.php.
+const ONLINE_RESERVATION_FEE = 0.50;
+
+// Flat daily rates (€ per 24h). Keep in sync with form_to_db.php.
+const BASE_RATE_PER_DAY = 20;
+const CAR_RATE_PER_DAY  = 5;
+
+function calculateTotalCharge() {
+  const arrivalInput = document.getElementById('arrivalDateTime').value;
+  const departureInput = document.getElementById('departureDateTime').value;
+  const arrival = parseDateFromInput(arrivalInput);
+  const departure = parseDateFromInput(departureInput);
+  // No valid stay (missing dates, departure not after arrival, or > 9 days):
+  // show the neutral initial value instead of a stale or negative amount.
+  if (!isValidStay(arrival, departure)) {
+    document.getElementById('totalCharge').value = '€0.00';
+    return;
+  }
+
+  const duration = stayDurationDays(arrival, departure);
+
+  const vehicleCount = parseInt(document.getElementById('vehicleCount')?.value, 10) || 1;
+
+  let totalElectricityCharge = 0;
+  for (let i = 1; i <= vehicleCount; i++) {
+    const select = document.getElementById(`vehicleElectricity${i}`);
+    if (select && !isNaN(parseFloat(select.value))) {
+      totalElectricityCharge += parseFloat(select.value) * duration;
+    }
+  }
+
+  const vehiclePrice = BASE_RATE_PER_DAY * duration;
+  const carCheckboxes = Array.from(document.querySelectorAll('input[id^="HasCarCheck"]'));
+  const carCountNeedingSpace = carCheckboxes.filter(cb => cb.checked).length;
+  const carPrice = CAR_RATE_PER_DAY * duration * carCountNeedingSpace;
+  const total = (vehiclePrice * vehicleCount) + carPrice + totalElectricityCharge + ONLINE_RESERVATION_FEE;
+  document.getElementById('totalCharge').value = `\u20ac${total.toFixed(2)}`;
+}
+
+function handleReservationAndCheckout() {
+    const form = document.getElementById("reservationForm");
+    const restrictionCheck = validateLengthAvailability();
+    const arrival = parseDateFromInput(document.getElementById("arrivalDateTime").value);
+    const departure = parseDateFromInput(document.getElementById("departureDateTime").value);
+
+    // Last line of defence: refuse to submit if the dates are not a valid stay.
+    if (arrival && departure && !isValidStay(arrival, departure)) {
+      alert(tAlert("invalidRange"));
+      return;
+    }
+
+    const overlapCheck = checkRangeForDisabledDates(arrival, departure);
+    if (!overlapCheck.valid) {
+      showLengthRestrictionModal(overlapCheck);
+      return;
+    }
+
+    if (!restrictionCheck.valid) {
+      showLengthRestrictionModal(restrictionCheck);
+      return;
+    }
+
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+  const submitButton = document.querySelector('button[onclick="handleReservationAndCheckout()"]');
+  submitButton.disabled = true;
+  submitButton.textContent = "Submitting...";
+
+  sendReservations()
+    .then(() => {
+      const amounts = getVehicleAmountsFromIds(); 
+      window.STRIPE_VEHICLE_AMOUNTS = amounts;
+      redirectToStripeCheckout();
+    })
+    .catch(err => {
+      console.error("Reservation submission failed, aborting payment:", err);
+      alert("Reservation failed. Please fix the form and try again.");
+      submitButton.disabled = false;
+      submitButton.textContent = translations[currentLang].submit || "Submit";
+    });
+}
+
+
+function sendReservations() {
+     (() => {
+    const arrival = parseDateFromInput(document.getElementById("arrivalDateTime").value);
+    const departure = parseDateFromInput(document.getElementById("departureDateTime").value);
+    if (arrival && departure) {
+      const timeStr = `${String(arrival.getHours()).padStart(2, '0')}:${String(arrival.getMinutes()).padStart(2, '0')}`;
+      const dateStr = `${String(departure.getDate()).padStart(2, '0')}/${String(departure.getMonth() + 1).padStart(2, '0')}/${departure.getFullYear()}`;
+      document.getElementById("departureDateTime").value = `${dateStr} ${timeStr}`;
+    }
+  })();
+  
+  const vehicleCount = parseInt(document.getElementById("vehicleCount").value || 0, 10);
+  const name = document.getElementById("name").value;
+  const phone = document.getElementById("phone").value;
+  const countryCode = document.getElementById("countryCode").value;
+  const email = document.getElementById("email").value;
+  const vehicleType = document.getElementById("vehicleType").value;
+  const caravanConsent = document.getElementById("caravanConsent").checked ? "Yes" : "No";
+  const arrivalDateTime = document.getElementById("arrivalDateTime").value;
+  const departureDateTime = document.getElementById("departureDateTime").value;
+  // DB total excludes the online reservation fee
+  const displayedTotal = parseFloat(document.getElementById("totalCharge").value.replace(/[^\d.]/g, '')) || 0;
+  const totalCharge = Math.max(0, displayedTotal - ONLINE_RESERVATION_FEE).toFixed(2);
+  const dataConsent = document.getElementById("dataConsent").checked ? "Yes" : "No";
+  const csrfToken = window.CSRF_TOKEN;
+
+  const baseReservationId = document.getElementById("reservationId").value;
+  const allReservationIds = [];
+  const fetchPromises = [];
+  
+  for (let i = 1; i <= vehicleCount; i++) {
+    const formData = new FormData();
+    const currentReservationId = i === 1 ? baseReservationId : generateReservationId();
+    allReservationIds.push(currentReservationId);
+    formData.append(`reservationId`, currentReservationId);
+    formData.append(`vehicleCountry1`, document.getElementById(`vehicleCountry${i}`)?.value || '');
+    formData.append(`vehicleLength1`, document.getElementById(`vehicleLength${i}`)?.value || '');
+    formData.append(`vehiclePlate1`, document.getElementById(`vehiclePlate${i}`)?.value || '');
+    formData.append(`vehicleElectricity1`, document.getElementById(`vehicleElectricity${i}`)?.options[document.getElementById(`vehicleElectricity${i}`)?.selectedIndex]?.getAttribute("data-amount") || '');
+    formData.append(`HasCar1`, document.getElementById(`HasCarCheck${i}`)?.checked ? "Yes" : "");
+    formData.append("name", name);
+    formData.append("countryCode", countryCode);
+    formData.append("phone", phone);
+    formData.append("email", email);
+    formData.append("vehicleType", vehicleType);
+    formData.append("caravanConsent", caravanConsent);
+    formData.append("arrivalDateTime", arrivalDateTime);
+    formData.append("departureDateTime", departureDateTime);
+    formData.append("totalCharge", totalCharge);
+    formData.append("dataConsent", document.getElementById("dataConsent")?.checked ? "Yes" : "No");
+    formData.append("termsConsent", document.getElementById("termsConsent")?.checked ? "Yes" : "No");
+    formData.append("csrf_token", csrfToken);
+
+    const promise = fetch("form_to_db.php", {
+      method: "POST",
+      body: formData,
+      headers: { "Accept": "text/plain" }
+    })
+    .then(res => {
+      return res.text().then(text => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${text}`);
+      });
+    })
+    .catch(err => {
+      console.error(`Submission failed for Vehicle ${i}:`, err);
+      throw err; // abort checkout — don't charge for a reservation that wasn't saved
+    });
+
+    fetchPromises.push(promise);
+  }
+
+  window.STRIPE_RESERVATION_IDS = allReservationIds;
+  return Promise.all(fetchPromises);
+}
+
+
+function redirectToStripeCheckout() {
+  const totalChargeEl = document.getElementById("totalCharge");
+  const emailEl = document.getElementById("email");
+  const totalChargeRaw = totalChargeEl?.value || "0";
+  const email = emailEl?.value?.trim() || "";
+  const reservationIds = window.STRIPE_RESERVATION_IDS || [];
+  const individualAmounts = window.STRIPE_VEHICLE_AMOUNTS || [];
+  const csrfToken = window.CSRF_TOKEN || document.querySelector('meta[name="csrf-token"]')?.content;
+  const amount = parseFloat(totalChargeRaw.replace(/[^\d.]/g, ''));
+
+  if (!amount || amount <= 0 || reservationIds.length === 0) { alert("Missing or invalid payment data."); return; }
+  if (individualAmounts.length !== reservationIds.length) { alert("Internal error: amount mismatch."); return; }
+
+  const payload = {
+    csrf_token: csrfToken,
+    totalCharge: amount,
+    email: email,
+    reservation_ids: reservationIds.join(","),
+    per_vehicle_amounts: individualAmounts.map(x => x.amount).join(",")
+  };
+
+  fetch("create_stripe_checkout_session.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(res => { if (!res.ok) throw new Error(`HTTP error ${res.status}`); return res.json(); })
+  .then(data => { if (data?.url) window.location.href = data.url; else { alert("Stripe session failed."); } })
+  .catch(err => { console.error("Stripe Checkout error:", err); alert("An error occurred during payment setup."); });
+}
+
+function getVehicleAmountsFromIds() {
+  const arrivalInput = document.getElementById('arrivalDateTime').value;
+  const departureInput = document.getElementById('departureDateTime').value;
+  const arrival = parseDateFromInput(arrivalInput);
+  const departure = parseDateFromInput(departureInput);
+  const ids = window.STRIPE_RESERVATION_IDS || [];
+  const vehicleCount = ids.length;
+  let duration = stayDurationDays(arrival, departure);
+  if (duration > 9) duration = 9;
+  const results = [];
+
+  for (let i = 1; i <= vehicleCount; i++) {
+    const id = ids[i - 1];
+    const base = BASE_RATE_PER_DAY * duration;
+    const hasCar = document.getElementById(`HasCarCheck${i}`)?.checked;
+    const car = hasCar ? CAR_RATE_PER_DAY * duration : 0;
+    const elecAmount = parseFloat(document.getElementById(`vehicleElectricity${i}`)?.value || '0');
+    const elec = elecAmount * duration;
+    const amount = base + car + elec;
+    results.push({ id, amount: parseFloat(amount.toFixed(2)) });
+  }
+  return results;
+}
+
+(function setupInactivityReload(timeoutMinutes = 2) {
+  let timer;
+  function resetTimer() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      alert("\u26a0\ufe0f Your session has expired due to inactivity.\nThe page will now refresh to ensure up-to-date availability.");
+      location.reload(true);
+    }, timeoutMinutes * 60 * 1000);
+  }
+  ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(evt =>
+    document.addEventListener(evt, resetTimer, true)
+  );
+  resetTimer(); 
+})();
+
+function isDateDisabled(date, isArrival) {
+  if (!date || isNaN(date.getTime())) return true;
+  const dateStr = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+  const arr = isArrival ? arrivalDisabledDates : departureDisabledDates;
+  return arr.includes(dateStr);
+}
+
+function findNextEnabledDate(startDate, isArrival) {
+  let d = new Date(startDate);
+  for (let i = 0; i < 31; i++) {
+    if (!isDateDisabled(d, isArrival)) return d;
+    d.setDate(d.getDate() + 1);
+  }
+  return null;
+}
+
+function appendBlockedDatesToMessage(msgHTML, blockedDates) {
+  blockedDates = blockedDates || "N/A";
+  const label = currentLang === 'it' ? 'Date bloccate' :
+                currentLang === 'fr' ? 'Dates bloqu\u00e9es' :
+                currentLang === 'de' ? 'Blockierte Daten' :
+                currentLang === 'es' ? 'Fechas bloqueadas' :
+                'Blocked dates';
+  if (msgHTML.includes(label)) return msgHTML;
+  return `${msgHTML}<br><br><strong>${label}:</strong> ${blockedDates}`;
+}
+
+</script>
+<!-- Custom Modal for Length Restriction --> 
+<div id="lengthRestrictionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 p-6 text-center relative"> 
+        <h2 class="text-xl font-semibold text-red-600 mb-3">\u26a0\ufe0f Pitch not available</h2> 
+            <p id="lengthRestrictionMessage" class="text-gray-700 mb-6"></p> 
+                  <button id="closeRestrictionModal" class="px-5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400"> OK </button> 
+    </div>
+</div>
+
+  </body>
+</html>

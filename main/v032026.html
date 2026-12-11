@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Privacy Policy — Example Camper Area</title>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <style>
+    :root {
+      --bg:        #f6f2eb;
+      --surface:   #ffffff;
+      --border:    #ddd5c3;
+      --accent:    #3b6b4a;
+      --accent-lt: #e8f0eb;
+      --text:      #2c2c2c;
+      --muted:     #6b6454;
+      --tag-bg:    #e8f0eb;
+      --tag-text:  #2d5240;
+      --warn-bg:   #fff8e6;
+      --warn-border:#d4a017;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 56px 40px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 18px,
+        rgba(255,255,255,0.03) 18px,
+        rgba(255,255,255,0.03) 36px
+      );
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #d6f0de;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    header p {
+      font-size: 15px;
+      opacity: 0.75;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* ── LAYOUT ── */
+    .wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* ── TOC ── */
+    nav.toc {
+      position: sticky;
+      top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 20px;
+    }
+    nav.toc h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    nav.toc ol {
+      list-style: none;
+      counter-reset: toc;
+    }
+    nav.toc ol li {
+      counter-increment: toc;
+      margin-bottom: 4px;
+    }
+    nav.toc ol li a {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 8px;
+      border-radius: 7px;
+      transition: background 0.15s, color 0.15s;
+      line-height: 1.4;
+    }
+    nav.toc ol li a::before {
+      content: counter(toc, decimal-leading-zero);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.6;
+      min-width: 18px;
+      margin-top: 2px;
+    }
+    nav.toc ol li a:hover {
+      background: var(--accent-lt);
+      color: var(--accent);
+    }
+    nav.toc .version-tag {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ── CONTENT ── */
+    .content { min-width: 0; }
+
+    /* Metadata bar */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .meta-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .meta-pill svg { flex-shrink: 0; }
+    .meta-pill strong { color: var(--text); }
+
+    /* Sections */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 40px;
+      margin-bottom: 24px;
+      scroll-margin-top: 28px;
+      animation: fadeUp 0.4s ease both;
+    }
+    section:nth-child(2) { animation-delay: 0.05s; }
+    section:nth-child(3) { animation-delay: 0.10s; }
+    section:nth-child(4) { animation-delay: 0.15s; }
+    section:nth-child(5) { animation-delay: 0.20s; }
+    section:nth-child(6) { animation-delay: 0.25s; }
+    section:nth-child(7) { animation-delay: 0.30s; }
+    section:nth-child(8) { animation-delay: 0.35s; }
+    section:nth-child(9) { animation-delay: 0.40s; }
+    section:nth-child(10){ animation-delay: 0.45s; }
+    section:nth-child(11){ animation-delay: 0.50s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    section p { margin-bottom: 14px; color: var(--text); font-size: 15px; }
+    section p:last-child { margin-bottom: 0; }
+
+    section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin: 24px 0 10px;
+    }
+    section h3:first-of-type { margin-top: 8px; }
+
+    /* Data table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 10px 0;
+    }
+    .data-table thead th {
+      background: var(--accent);
+      color: #fff;
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .data-table thead th:first-child { border-radius: 8px 0 0 0; }
+    .data-table thead th:last-child  { border-radius: 0 8px 0 0; }
+    .data-table tbody tr { border-bottom: 1px solid var(--border); }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .data-table tbody tr:hover { background: var(--accent-lt); }
+    .data-table td {
+      padding: 10px 14px;
+      vertical-align: top;
+      color: var(--text);
+    }
+    .data-table td:first-child { font-weight: 500; }
+
+    /* Rights grid */
+    .rights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .right-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .right-card .right-icon { font-size: 20px; margin-bottom: 8px; }
+    .right-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 5px;
+    }
+    .right-card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+    /* Warning box */
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #7a5500;
+      margin: 16px 0;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .warn-box .warn-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    /* Info box */
+    .info-box {
+      background: var(--accent-lt);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #2d5240;
+      margin: 16px 0;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 20px;
+      margin: 2px 3px 2px 0;
+    }
+
+    /* Contact card */
+    .contact-card {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-top: 12px;
+    }
+    .contact-card h3 {
+      color: #d6f0de !important;
+      margin-top: 0 !important;
+      margin-bottom: 14px;
+    }
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .contact-row a {
+      color: #a8d8b8;
+      text-decoration: none;
+    }
+    .contact-row a:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      background: #1f3328;
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    footer strong { color: rgba(255,255,255,0.8); }
+    footer a { color: #8cc9a0; text-decoration: none; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .wrapper { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px 60px; }
+      nav.toc { position: static; }
+      section { padding: 24px 20px; }
+      .contact-card { padding: 20px; }
+    }
+    @media (max-width: 520px) {
+      header { padding: 36px 20px 32px; }
+      .data-table { font-size: 12px; }
+      .data-table td, .data-table th { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="badge">GDPR — EU Regulation 2016/679</div>
+  <h1>Privacy Policy</h1>
+  <p>Example Camper Area — how we collect, use, and protect your personal data</p>
+</header>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="wrapper">
+
+  <!-- TABLE OF CONTENTS -->
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#s1">Data Controller</a></li>
+      <li><a href="#s2">Data We Collect</a></li>
+      <li><a href="#s3">Purpose &amp; Legal Basis</a></li>
+      <li><a href="#s4">Retention Periods</a></li>
+      <li><a href="#s5">Third-Party Processors</a></li>
+      <li><a href="#s6">Your Rights</a></li>
+      <li><a href="#s7">How to Exercise Rights</a></li>
+      <li><a href="#s8">International Transfers</a></li>
+      <li><a href="#s9">Security Measures</a></li>
+      <li><a href="#s10">Supervisory Authority</a></li>
+      <li><a href="#s11">Policy Updates</a></li>
+    </ol>
+    <div class="version-tag">
+      Version v062025<br>
+      Effective: March 2026
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="content" id="main-content">
+
+    <!-- Metadata bar -->
+    <div class="meta-bar" aria-label="Document metadata">
+      <div class="meta-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Effective: <strong>March 2026</strong>
+      </div>
+      <div class="meta-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        GDPR Art. 13 &amp; 14 Compliant
+      </div>
+      <div class="meta-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Jurisdiction: <strong>Italy / EU</strong>
+      </div>
+    </div>
+
+    <!-- S1: Data Controller -->
+    <section id="s1">
+      <div class="section-header">
+        <div class="section-num">01</div>
+        <h2>Data Controller</h2>
+      </div>
+      <p>The Data Controller, responsible for determining the purposes and means of processing your personal data, is:</p>
+      <div class="contact-card">
+        <h3>Controller Identity</h3>
+        <div class="contact-row">
+          <span>🏕️</span>
+          <span><strong>Example Camper Area</strong></span>
+        </div>
+        <div class="contact-row">
+          <span>📍</span>
+          <span>Anytown, Italy</span>
+        </div>
+        <div class="contact-row">
+          <span>✉️</span>
+          <a href="mailto:info@example.com">info@example.com</a>
+        </div>
+        <div class="contact-row">
+          <span>🌐</span>
+          <a href="https://www.example.com" target="_blank">www.example.com</a>
+        </div>
+      </div>
+      <p style="margin-top:16px;">For any privacy-related enquiries, you may contact us at the email address above, marking the subject as <strong>"Privacy Request"</strong>. We will respond within 30 days.</p>
+    </section>
+
+    <!-- S2: Data We Collect -->
+    <section id="s2">
+      <div class="section-header">
+        <div class="section-num">02</div>
+        <h2>Personal Data We Collect</h2>
+      </div>
+      <p>We collect only the data strictly necessary to provide our camper-pitch reservation service. The following categories of personal data are processed:</p>
+
+      <h3>Personal &amp; Contact Information</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Data Field</th><th>Description</th><th>Required?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Full name</td><td>Identifies the reservation holder</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Email address</td><td>Confirmation emails and notifications</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Phone number</td><td>Operational contact and urgencies</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Plate nationality</td><td>Country of vehicle registration</td><td><span class="tag">Required</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Vehicle Information</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Data Field</th><th>Description</th><th>Required?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>License plate number</td><td>Vehicle identification — treated as personal data per GDPR</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Vehicle category</td><td>Camper/Van or Caravan</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Vehicle length</td><td>Determines pitch allocation</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Electricity level</td><td>Amperage selection (4A/7A/10A)</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Extra car/trailer</td><td>Whether an additional space is needed</td><td><span class="tag">Optional</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Booking &amp; Payment Information</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Data Field</th><th>Description</th><th>Required?</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Arrival &amp; departure date/time</td><td>Determines stay duration and pitch scheduling</td><td><span class="tag">Required</span></td></tr>
+          <tr><td>Reservation code</td><td>Unique identifier for the booking</td><td><span class="tag">Auto-generated</span></td></tr>
+          <tr><td>Total charge amount</td><td>The amount paid for the reservation</td><td><span class="tag">Calculated</span></td></tr>
+          <tr><td>Payment status</td><td>Whether payment has been completed (via Stripe)</td><td><span class="tag">Auto-updated</span></td></tr>
+          <tr><td>Consent timestamp</td><td>Record of when data consent was given</td><td><span class="tag">Auto-recorded</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="warn-box">
+        <span class="warn-icon">⚠️</span>
+        <span>We do <strong>not</strong> collect payment card details directly. All card data is processed exclusively by <strong>Stripe</strong>, our certified PCI-DSS payment processor. We never see or store full card numbers, CVV codes, or bank account details.</span>
+      </div>
+
+      <div class="info-box">
+        <strong>No special category data:</strong> We do not collect or process data revealing racial or ethnic origin, political opinions, religious beliefs, health data, biometric data, or any other special category data listed under GDPR Article 9.
+      </div>
+
+      <!-- ✅ NEW: Data analysis disclosure -->
+      <div class="info-box">
+        <strong>Periodic data analysis:</strong> We periodically extract a limited subset of operational data from completed-stay records for internal statistical and business analysis purposes. The specific fields extracted are: vehicle category, plate nationality (country only), reservation status (whether it was a reservation), arrival and departure date/time, pitch used, electricity consumption level, and amount paid. <strong>No directly identifying personal data</strong> — such as name, email address, phone number, or license plate number — is included in these extracts. For more information, see <a href="#s3" style="color: var(--accent);">Section 3 (Purpose &amp; Legal Basis)</a>.
+      </div>
+    </section>
+
+    <!-- S3: Purpose & Legal Basis -->
+    <section id="s3">
+      <div class="section-header">
+        <div class="section-num">03</div>
+        <h2>Purpose &amp; Legal Basis for Processing</h2>
+      </div>
+      <p>We process your data only for specific, explicit, and legitimate purposes. The legal basis for each processing activity is identified below in accordance with GDPR Article 6.</p>
+      <table class="data-table">
+        <thead>
+          <tr><th>Purpose</th><th>Legal Basis (Art. 6)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Executing and managing your camper-pitch reservation</td>
+            <td><span class="tag">6(1)(b) — Contract performance</span></td>
+          </tr>
+          <tr>
+            <td>Processing payment via Stripe</td>
+            <td><span class="tag">6(1)(b) — Contract performance</span></td>
+          </tr>
+          <tr>
+            <td>Sending booking confirmation emails</td>
+            <td><span class="tag">6(1)(b) — Contract performance</span></td>
+          </tr>
+          <tr>
+            <td>Sending day-of arrival reminders</td>
+            <td><span class="tag">6(1)(b) — Contract performance</span></td>
+          </tr>
+          <tr>
+            <td>Complying with accounting and fiscal obligations</td>
+            <td><span class="tag">6(1)(c) — Legal obligation</span></td>
+          </tr>
+          <tr>
+            <td>Collecting and managing personal data as described in this policy</td>
+            <td><span class="tag">6(1)(a) — Consent (freely given, specific, informed, and unambiguous)</span></td>
+          </tr>
+          <!-- ✅ NEW: Data analysis row -->
+          <tr>
+            <td>
+              Internal operational and statistical analysis of completed-stay records using non-directly-identifying data only (vehicle category, plate nationality, reservation status, arrival/departure dates, pitch used, electricity consumption, amount paid)
+            </td>
+            <td>
+              <span class="tag">6(1)(f) — Legitimate interest</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:16px;">Where processing is based on <strong>consent</strong> (Article 6(1)(a)), you have the right to withdraw that consent at any time. Withdrawal does not affect the lawfulness of processing carried out prior to the withdrawal.</p>
+
+      <!-- ✅ NEW: Legitimate interest balancing test -->
+      <div class="info-box">
+        <strong>Legitimate interest — balancing test (Art. 6(1)(f)):</strong> The internal data analysis described above is carried out under our legitimate interest in understanding occupancy patterns, optimising pitch allocation, and improving our service. The data extracted does not include any directly identifying fields (no name, email, phone number, or license plate number). The analysis is performed internally and the extracts are never shared with third parties. As a result, we have assessed that the impact on data subjects' rights and freedoms is minimal and does not override our legitimate interest. You have the right to object to this processing at any time (see <a href="#s6" style="color: var(--accent);">Section 6</a>).
+      </div>
+
+      <div class="info-box">
+        <strong>Email &amp; phone — reservation use only:</strong> Your email address and phone number are used exclusively to contact you in relation to your reservation and stay — for example, to send your booking confirmation, a day-of arrival reminder, or to reach you in case of an operational urgency. We do not use them for newsletters, promotions, or any marketing activity, and we do not intentionally share them with any third party for those purposes.
+      </div>
+    </section>
+
+    <!-- S4: Retention -->
+    <section id="s4">
+      <div class="section-header">
+        <div class="section-num">04</div>
+        <h2>Data Retention Periods</h2>
+      </div>
+      <p>We retain your personal data only for as long as necessary to fulfil the purposes for which it was collected, in line with the GDPR storage limitation principle (Article 5(1)(e)).</p>
+      <table class="data-table">
+        <thead>
+          <tr><th>Data Category</th><th>Retention Period</th><th>Reason</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Incomplete / unpaid reservations</td>
+            <td>30 days from creation</td>
+            <td>Automatically deleted after inactivity</td>
+          </tr>
+          <tr>
+            <td>Completed stay records — personal identifiers<br><small style="color:#888">(name, email, phone, plate, nationality)</small></td>
+            <td>Anonymised 12 months after departure</td>
+            <td>GDPR Art. 5(1)(e) — storage limitation. Fields replaced with anonymised placeholders; the row is not deleted.</td>
+          </tr>
+          <tr>
+            <td>Completed stay records — financial &amp; booking data<br><small style="color:#888">(registration code, amount, arrival/departure dates, payment method)</small></td>
+            <td>10 years from departure date</td>
+            <td>Italian fiscal and civil law obligations (D.P.R. 633/1972)</td>
+          </tr>
+          <tr>
+            <td>Consent records</td>
+            <td>For the duration of the reservation + 10 years</td>
+            <td>Demonstrating compliance with GDPR Art. 7(1)</td>
+          </tr>
+          <!-- ✅ NEW: Analytical extracts retention -->
+          <tr>
+            <td>Analytical extracts<br><small style="color:#888">(non-directly-identifying operational data: vehicle category, plate nationality, reservation status, arrival/departure dates, pitch used, electricity consumption, amount paid)</small></td>
+            <td>Retained for up to 24 months from extraction</td>
+            <td>Legitimate interest in operational analysis and service improvement. No directly identifying personal data is included in these extracts.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:16px;">After the applicable retention period, your data will be securely and permanently deleted or anonymised.</p>
+    </section>
+
+    <!-- S5: Third Parties -->
+    <section id="s5">
+      <div class="section-header">
+        <div class="section-num">05</div>
+        <h2>Third-Party Processors</h2>
+      </div>
+      <p>We engage the following third-party sub-processors to operate our service. Each has been selected to ensure compliance with GDPR Article 28, and Data Processing Agreements (DPAs) are in place where required.</p>
+      <table class="data-table">
+        <thead>
+          <tr><th>Processor</th><th>Purpose</th><th>Data Shared</th><th>GDPR Basis</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Stripe, Inc.</strong></td>
+            <td>Payment processing</td>
+            <td>Email address, amount, reservation ID</td>
+            <td>DPA in place; PCI-DSS certified; EU SCCs applicable</td>
+          </tr>
+          <tr>
+            <td><strong>Google LLC (Gmail API)</strong></td>
+            <td>Transactional email delivery</td>
+            <td>Name, email address, reservation details</td>
+            <td>Google Workspace DPA; EU SCCs applicable</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:16px;">We do <strong>not</strong> sell, rent, or commercially share your personal data with any third party for marketing purposes. Data is shared with the above processors <em>solely</em> to provide the reservation service.</p>
+      <div class="info-box">
+        <strong>No other sharing:</strong> We do not share your data with analytics services, advertising networks, social media platforms, or any other third parties beyond those listed above. In particular, your email address and phone number are never passed to third parties for commercial, promotional, or marketing purposes. Analytical data extracts (see <a href="#s3" style="color: var(--accent);">Section 3</a>) are used exclusively for internal purposes and are never shared with any third party.
+      </div>
+    </section>
+
+    <!-- S6: Your Rights -->
+    <section id="s6">
+      <div class="section-header">
+        <div class="section-num">06</div>
+        <h2>Your Rights Under GDPR</h2>
+      </div>
+      <p>As a data subject under EU Regulation 2016/679, you hold the following rights. You may exercise any of these rights free of charge. We will respond within <strong>30 days</strong> of receiving a verified request.</p>
+      <div class="rights-grid">
+        <div class="right-card">
+          <div class="right-icon">👁️</div>
+          <h4>Right of Access</h4>
+          <p>Request a copy of all personal data we hold about you (Art. 15).</p>
+        </div>
+        <div class="right-card">
+          <div class="right-icon">✏️</div>
+          <h4>Right to Rectification</h4>
+          <p>Request correction of inaccurate or incomplete data (Art. 16).</p>
+        </div>
+        <div class="right-card">
+          <div class="right-icon">🗑️</div>
+          <h4>Right to Erasure</h4>
+          <p>Request deletion of your data ("right to be forgotten") (Art. 17), subject to legal retention obligations.</p>
+        </div>
+        <div class="right-card">
+          <div class="right-icon">⏸️</div>
+          <h4>Right to Restriction</h4>
+          <p>Request that we limit processing of your data in certain circumstances (Art. 18).</p>
+        </div>
+        <div class="right-card">
+          <div class="right-icon">📦</div>
+          <h4>Right to Portability</h4>
+          <p>Receive your data in a structured, machine-readable format (Art. 20).</p>
+        </div>
+        <div class="right-card">
+          <div class="right-icon">🚫</div>
+          <h4>Right to Object</h4>
+          <p>Object to processing based on legitimate interests or for direct marketing (Art. 21). This includes the right to object to the use of your data for internal statistical analysis.</p>
+        </div>
+        <div class="right-card">
+          <div class="right-icon">↩️</div>
+          <h4>Right to Withdraw Consent</h4>
+          <p>Withdraw previously given consent at any time without affecting prior processing (Art. 7(3)).</p>
+        </div>
+        <div class="right-card">
+          <div class="right-icon">🤖</div>
+          <h4>Right Against Automated Decisions</h4>
+          <p>Not to be subject to solely automated decision-making with legal effects (Art. 22). We do not use such processing.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- S7: How to Exercise Rights -->
+    <section id="s7">
+      <div class="section-header">
+        <div class="section-num">07</div>
+        <h2>How to Exercise Your Rights</h2>
+      </div>
+      <p>To exercise any of your rights, please send a written request to our Data Controller using one of the methods below. Please include your full name, reservation code (if applicable), and a description of the right you wish to exercise.</p>
+      <div class="contact-card">
+        <h3>Submit a Privacy Request</h3>
+        <div class="contact-row">
+          <span>✉️</span>
+          <span>Email: <a href="mailto:info@example.com">info@example.com</a></span>
+        </div>
+        <div class="contact-row">
+          <span>📝</span>
+          <span>Subject line: <strong>"Privacy Request — [Your Name]"</strong></span>
+        </div>
+        <div class="contact-row">
+          <span>⏱️</span>
+          <span>We respond within <strong>30 calendar days</strong> (extendable by 2 months for complex requests with prior notice)</span>
+        </div>
+      </div>
+      <p style="margin-top:16px;">We may need to verify your identity before fulfilling a request. This is to protect you and ensure your data is not disclosed to unauthorised persons. Verification will be handled by email.</p>
+      <div class="warn-box">
+        <span class="warn-icon">ℹ️</span>
+        <span>Erasure requests for completed reservations may be partially limited where retention is required to comply with Italian fiscal law (up to 10 years). We will always communicate clearly what data can and cannot be erased and why.</span>
+      </div>
+    </section>
+
+    <!-- S8: International Transfers -->
+    <section id="s8">
+      <div class="section-header">
+        <div class="section-num">08</div>
+        <h2>International Data Transfers</h2>
+      </div>
+      <p>Some of our processors (Stripe and Google) are headquartered in the United States. Transfers of personal data outside the European Economic Area (EEA) are carried out only where appropriate safeguards are in place, in accordance with GDPR Chapter V.</p>
+      <table class="data-table">
+        <thead>
+          <tr><th>Processor</th><th>Country</th><th>Transfer Safeguard</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Stripe, Inc.</td>
+            <td>United States</td>
+            <td>EU Standard Contractual Clauses (SCCs) — Commission Decision 2021/914</td>
+          </tr>
+          <tr>
+            <td>Google LLC</td>
+            <td>United States</td>
+            <td>EU Standard Contractual Clauses (SCCs) — Commission Decision 2021/914</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:16px;">Data processed by these providers on our behalf remains subject to the contractual protections and security standards of their respective DPAs, and is not used for purposes beyond those specified in this policy.</p>
+    </section>
+
+    <!-- S9: Security -->
+    <section id="s9">
+      <div class="section-header">
+        <div class="section-num">09</div>
+        <h2>Security Measures</h2>
+      </div>
+      <p>We implement technical and organisational measures to protect your personal data against unauthorised access, disclosure, alteration, or destruction, in accordance with GDPR Article 25 (Data Protection by Design and by Default) and Article 32.</p>
+      <h3>Technical Measures</h3>
+      <p>All data transmissions are encrypted via <strong>HTTPS/TLS</strong>. HTTPS is enforced across all pages. Database queries use <strong>prepared statements with parameterised inputs</strong> to prevent SQL injection. Output data is <strong>HTML-escaped at render time</strong> to prevent XSS. All forms are protected with <strong>CSRF tokens</strong>. OAuth 2.0 tokens for Gmail API access are stored outside the web root.</p>
+      <h3>Hosting &amp; Infrastructure</h3>
+      <p>This service is hosted exclusively on <strong>Aruba S.p.A.</strong> infrastructure, a certified Italian cloud provider whose data centres are located in Italy. As a result, your personal data remains within the European Union at the infrastructure level, with no additional international transfer safeguards required for hosting.</p>
+      <h3>Organisational Measures</h3>
+      <p>Access to personal data in the database is restricted to authorised staff and systems only. Third-party processors (Stripe, Google) are bound by DPAs. Personal data is not used for testing or development purposes. Analytical data extracts containing non-directly-identifying operational data are stored securely with access restricted to authorised personnel only.</p>
+      <h3>Data Breach Notification</h3>
+      <p>In the event of a personal data breach, we will notify the Italian Data Protection Authority (<em>Garante per la Protezione dei Dati Personali</em>) within <strong>72 hours</strong> of becoming aware, where feasible, in accordance with GDPR Article 33. If the breach is likely to result in a high risk to your rights and freedoms, we will also notify you directly without undue delay (GDPR Article 34).</p>
+    </section>
+
+    <!-- S10: Supervisory Authority -->
+    <section id="s10">
+      <div class="section-header">
+        <div class="section-num">10</div>
+        <h2>Right to Lodge a Complaint</h2>
+      </div>
+      <p>If you believe that the processing of your personal data infringes the GDPR, you have the right to lodge a complaint with the competent supervisory authority, without prejudice to any other administrative or judicial remedy (GDPR Article 77).</p>
+      <div class="contact-card">
+        <h3>Italian Supervisory Authority</h3>
+        <div class="contact-row">
+          <span>🏛️</span>
+          <span><strong>Garante per la Protezione dei Dati Personali</strong></span>
+        </div>
+        <div class="contact-row">
+          <span>📍</span>
+          <span>Piazza Venezia 11, 00187 Roma, Italy</span>
+        </div>
+        <div class="contact-row">
+          <span>🌐</span>
+          <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">www.garanteprivacy.it</a>
+        </div>
+        <div class="contact-row">
+          <span>✉️</span>
+          <a href="mailto:protocollo@gpdp.it">protocollo@gpdp.it</a>
+        </div>
+        <div class="contact-row">
+          <span>📞</span>
+          <span>+39 06.696771</span>
+        </div>
+      </div>
+      <p style="margin-top:16px;">We nonetheless encourage you to contact us first at <a href="mailto:info@example.com" style="color:var(--accent);">info@example.com</a> so we can address your concern directly and promptly.</p>
+    </section>
+
+    <!-- S11: Policy Updates -->
+    <section id="s11">
+      <div class="section-header">
+        <div class="section-num">11</div>
+        <h2>Policy Updates</h2>
+      </div>
+      <p>We may update this Privacy Policy from time to time to reflect changes in our practices, legal requirements, or the services we offer. We will indicate the version and effective date at the top of this document.</p>
+      <p>Where changes are material, we will notify active reservation holders via email before the changes take effect. The version number in the URL (e.g. <code>v062025</code>) serves as a versioning reference, where the format is <code>v[MM][YYYY]</code>.</p>
+      <p>Your continued use of our reservation service after the effective date of an updated policy constitutes acceptance of the revised terms. If you do not agree with the revised policy, you may contact us to exercise your rights before making a new reservation.</p>
+      <div class="info-box">
+        <strong>Current version:</strong> v062025 — Effective June 2025.<br>
+        This policy covers all personal data collected via the online reservation form at <a href="https://www.example.com" target="_blank" style="color: var(--accent);">www.example.com</a>.
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <strong>Example Camper Area</strong> — Privacy Policy v062025<br>
+  This document is provided in compliance with EU Regulation 2016/679 (GDPR).<br>
+  For questions, contact <a href="mailto:info@example.com">info@example.com</a>.
+</footer>
+
+</body>
+</html>

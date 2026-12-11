@@ -1,0 +1,10 @@
+{
+    "arrivalDisabledDates": [],
+    "arrivalTimeRestrictions": [],
+    "departureDisabledDates": [],
+    "globalAvailability": {
+        "start": "09:15",
+        "end": "19:30"
+    },
+    "lengthRestrictions": []
+}

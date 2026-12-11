@@ -1,0 +1,169 @@
+{
+    "note": "Layout and free counts written by the engine (availabilityPools, pitches 45-49 closed). Pools: 0=9 m, 1=pitch 4, 2=7.5 m, 3=6/6.5 m, 4=5.5 m, 5=7 m, 6=7 m general, 7=6 m, 8=6.8 m. All nights: all 7 m busy, two 7.5 m free. 10/12: no 9 m free. 12/12: THREE 9 m free. 14/12: FIVE 9 m free. 16/12: ONE 7.5 m free and no 9 m free. 7.2-7.4 m keeps TWO 9 m pitches back (reserve 2).",
+    "reserve": 1,
+    "buckets": [
+        {
+            "lengths": [
+                "5.0",
+                "5.2",
+                "5.4"
+            ],
+            "own": [
+                4
+            ],
+            "overflow": [
+                1,
+                6,
+                7
+            ],
+            "reserve": 1
+        },
+        {
+            "lengths": [
+                "5.6",
+                "5.8",
+                "6.0"
+            ],
+            "own": [
+                7
+            ],
+            "overflow": [
+                1,
+                3,
+                6,
+                8
+            ],
+            "reserve": 1
+        },
+        {
+            "lengths": [
+                "6.2",
+                "6.4"
+            ],
+            "own": [
+                1,
+                3,
+                8
+            ],
+            "overflow": [
+                5,
+                6
+            ],
+            "reserve": 1
+        },
+        {
+            "lengths": [
+                "6.6",
+                "6.8"
+            ],
+            "own": [
+                8
+            ],
+            "overflow": [
+                5,
+                6
+            ],
+            "reserve": 1
+        },
+        {
+            "lengths": [
+                "7.0"
+            ],
+            "own": [
+                5,
+                6
+            ],
+            "overflow": [
+                2
+            ],
+            "reserve": 1
+        },
+        {
+            "lengths": [
+                "7.2",
+                "7.4"
+            ],
+            "own": [
+                2
+            ],
+            "overflow": [
+                0
+            ],
+            "reserve": 2
+        },
+        {
+            "lengths": [
+                "7.6",
+                "7.8",
+                "8.0"
+            ],
+            "own": [
+                0
+            ],
+            "overflow": [],
+            "reserve": 1
+        }
+    ],
+    "nights": [
+        {
+            "startDate": "10/12/2026",
+            "endDate": "10/12/2026",
+            "free": [
+                0,
+                1,
+                2,
+                4,
+                6,
+                0,
+                0,
+                2,
+                2
+            ]
+        },
+        {
+            "startDate": "12/12/2026",
+            "endDate": "12/12/2026",
+            "free": [
+                3,
+                1,
+                2,
+                4,
+                6,
+                0,
+                0,
+                2,
+                2
+            ]
+        },
+        {
+            "startDate": "14/12/2026",
+            "endDate": "14/12/2026",
+            "free": [
+                5,
+                1,
+                2,
+                4,
+                6,
+                0,
+                0,
+                2,
+                2
+            ]
+        },
+        {
+            "startDate": "16/12/2026",
+            "endDate": "16/12/2026",
+            "free": [
+                0,
+                1,
+                1,
+                4,
+                6,
+                0,
+                0,
+                2,
+                2
+            ]
+        }
+    ]
+}

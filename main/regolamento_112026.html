@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<!--
+  HOW THIS PAGE WORKS
+  1. <html data-lang="it"> says which language is visible. Italian is the default.
+  2. Each language lives in its own <div class="lang" lang="xx"> block below.
+  3. CSS hides every .lang block except the one matching <html data-lang>.
+  4. The bar at the top changes data-lang with a few lines of JS (bottom of file).
+  Because the default is written in the HTML itself, Italian shows even if JS fails.
+-->
+<html lang="it" data-lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Regolamento — Example Camper Area</title>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <style>
+    /* Same colour tokens as v032026.html so both documents look like one site. */
+    :root {
+      --bg:        #f6f2eb;
+      --surface:   #ffffff;
+      --border:    #ddd5c3;
+      --accent:    #3b6b4a;
+      --accent-lt: #e8f0eb;
+      --text:      #2c2c2c;
+      --muted:     #6b6454;
+      --warn-bg:   #fff8e6;
+      --warn-border:#d4a017;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    /* ── LANGUAGE SWITCHING ──
+       Hide every language block, then re-show only the one that matches
+       the data-lang attribute on <html>. */
+    .lang { display: none; }
+    html[data-lang="it"] .lang[lang="it"],
+    html[data-lang="en"] .lang[lang="en"],
+    html[data-lang="fr"] .lang[lang="fr"],
+    html[data-lang="de"] .lang[lang="de"],
+    html[data-lang="es"] .lang[lang="es"] { display: block; }
+
+    /* ── LANGUAGE BAR ── */
+    .langbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #1f3328;
+    }
+    .langbar button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: transparent;
+      color: #d6f0de;
+    }
+    .langbar button:hover { background: rgba(255,255,255,0.12); }
+    .langbar button[aria-pressed="true"] {
+      background: #fff;
+      color: var(--accent);
+      border-color: #fff;
+    }
+
+    header {
+      background: var(--accent);
+      color: #fff;
+      padding: 48px 24px 40px;
+      text-align: center;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    header p { font-size: 15px; opacity: 0.8; }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 16px 72px;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+    }
+    section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    section h3 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin: 20px 0 8px;
+    }
+    section p, section li { font-size: 15px; }
+    section p { margin-bottom: 12px; }
+    section p:last-child { margin-bottom: 0; }
+    section ul { margin: 0 0 12px 20px; }
+    section ol { margin: 0 0 12px 20px; }
+    section li { margin-bottom: 6px; }
+
+    .hours { list-style: none; margin-left: 0; }
+    .hours li { display: flex; justify-content: space-between; gap: 16px;
+                border-bottom: 1px dashed var(--border); padding-bottom: 4px; }
+    .hours li span:last-child { font-weight: 600; white-space: nowrap; }
+
+    .info-box {
+      background: var(--accent-lt);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #2d5240;
+      margin: 14px 0;
+    }
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #7a5500;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    footer {
+      background: #1f3328;
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+      padding: 28px 24px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+    footer strong { color: rgba(255,255,255,0.8); }
+    footer a { color: #8cc9a0; text-decoration: none; }
+
+    @media (max-width: 520px) {
+      section { padding: 22px 18px; }
+      .hours li { flex-direction: column; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LANGUAGE BAR: each button carries its language code in data-set-lang -->
+<nav class="langbar" aria-label="Language">
+  <button type="button" data-set-lang="it" aria-pressed="true">Italiano</button>
+  <button type="button" data-set-lang="en" aria-pressed="false">English</button>
+  <button type="button" data-set-lang="fr" aria-pressed="false">Français</button>
+  <button type="button" data-set-lang="de" aria-pressed="false">Deutsch</button>
+  <button type="button" data-set-lang="es" aria-pressed="false">Español</button>
+</nav>
+
+<!-- ═══════════════════════════ ITALIANO (default) ═══════════════════════════ -->
+<div class="lang" lang="it">
+
+<header>
+  <h1>Regolamento</h1>
+  <p>Example Camper Area — Anytown</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Premessa</h2>
+    <p>La sosta nell'area è riservata agli autocaravan, come definiti dall'art. 54, c. 1, lett. m) del D.Lgs. 285/1992: veicoli con carrozzeria speciale, attrezzati permanentemente per il trasporto e l'alloggio di sette persone al massimo, conducente compreso. Per "sosta" si intende quanto disposto dall'art. 185 del Codice della Strada.</p>
+    <ol>
+      <li>I veicoli diversi da quelli autorizzati, entrati abusivamente nel parcheggio, sono allontanati immediatamente o, se lasciati in sosta, rimossi coattivamente. Sanzioni e spese sono a carico del conducente/proprietario.</li>
+      <li>L'accesso è garantito anche agli autocaravan che intendano effettuare esclusivamente lo scarico delle acque reflue e il carico dell'acqua.</li>
+      <li>L'accesso all'area e ai servizi è subordinato al pagamento delle somme dovute in ragione della durata della sosta, secondo le tariffe stabilite con deliberazione della Giunta Comunale. Le tariffe devono essere esposte al pubblico.</li>
+    </ol>
+  </section>
+
+  <section id="art1-it">
+    <h2>Art. 1 — Orari</h2>
+    <ul class="hours">
+      <li><span>Check-in e check-out</span><span>08:30 – 19:45</span></li>
+      <li><span>Ufficio e pagamenti</span><span>08:30 – 19:45</span></li>
+      <li><span>Scarico a cassetta</span><span>08:00 – 20:00</span></li>
+      <li><span>Piazzola di scarico</span><span>08:00 – 20:00</span></li>
+    </ul>
+    <ul>
+      <li><strong>Tariffa:</strong> la tariffa giornaliera si applica dall'ingresso all'uscita.</li>
+      <li><strong>Data di partenza:</strong> va confermata in Direzione all'arrivo. Per prolungare il soggiorno, avvisare in tempo la Direzione.</li>
+      <li><strong>Posto non disponibile:</strong> il cliente rispetta le date concordate oppure, se possibile, cambia piazzola.</li>
+      <li><strong>Prenotazione:</strong> l'area lavora su prenotazione; si consiglia di definire con attenzione le date di arrivo e di partenza.</li>
+      <li><strong>Scarichi:</strong> i contenitori dei wc chimici e tutte le altre acque reflue vanno svuotati solo negli orari di apertura e negli appositi pozzetti dell'area camper-service, mantenendoli puliti per i fruitori successivi.</li>
+      <li><strong>Pagamenti:</strong> solo contanti, carta di credito o bancomat, negli orari di apertura dell'ufficio.</li>
+      <li><strong>Quiete:</strong> a qualunque ora sono vietati comportamenti, attività rumorose e uso di apparecchiature che provochino disturbo.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Costo</h2>
+        <p>Euro 20 per 24 ore per veicolo, comprensivi di energia elettrica (4A/900W) e di carico/scarico delle acque.</p>
+    <p>Supplementi per 24 ore:</p>
+    <ul>
+      <li>Energia elettrica 7A (1600W): + Euro 5</li>
+      <li>Energia elettrica 10A (2200W): + Euro 10</li>
+      <li>Auto o rimorchio al seguito: + Euro 5</li>
+    </ul>
+  </section>
+
+  <section id="art2-it">
+    <h2>Art. 2 — Durata della sosta</h2>
+    <p>La sosta è permessa per un massimo di 9 giorni consecutivi. La gestione si riserva il diritto di consentire una sosta di durata inferiore per particolari necessità.</p>
+  </section>
+
+  <section id="art3-it">
+    <h2>Art. 3 — Obblighi e divieti</h2>
+
+    <h3>Sosta e circolazione</h3>
+    <ul>
+      <li>La sosta è consentita solo nelle apposite piazzole, con le ruote anteriori rivolte verso il viale interno.</li>
+      <li>È vietata qualsiasi forma di campeggio (art. 185 D.Lgs. 285/1992) e il deposito di materiali all'esterno dei veicoli.</li>
+      <li>È vietato occupare spazio oltre la delimitazione della piazzola assegnata, anche con tende parasole o altro.</li>
+      <li>È vietato sostare lungo il viale interno o in modo da ostacolare il transito degli altri veicoli.</li>
+      <li>È vietato sostare in prossimità dell'accesso o in modo da rendere difficoltosa la manovra di ingresso o uscita.</li>
+      <li>Biciclette, motocicli e ciclomotori possono essere introdotti solo a mano. È vietato qualsiasi tipo di sport all'interno dell'area.</li>
+    </ul>
+
+    <h3>Barbecue e cucina</h3>
+    <ul>
+      <li>Il barbecue è vietato nella propria piazzola e vicino ad altre piazzole. È ammesso solo negli spazi indicati dalla direzione, tranne nei giorni di vento, e deve essere costantemente vigilato.</li>
+      <li>È possibile cucinare all'esterno nel rispetto delle norme di sicurezza e decoro. Cucine e bombole a gas possono essere esposte solo durante l'uso, con estintori ben visibili vicino alle attrezzature.</li>
+      <li>Chi non rispetta queste regole viene richiamato e deve riporre tutte le attrezzature.</li>
+    </ul>
+
+    <h3>Animali</h3>
+    <ul>
+      <li>I cani sono ammessi. I proprietari li tengono al guinzaglio e li accompagnano fuori per i loro bisogni.</li>
+      <li>È vietato lasciare i cani liberi all'interno dell'area. I proprietari rispondono personalmente di eventuali danni a persone o cose.</li>
+    </ul>
+
+    <h3>Acqua e scarichi</h3>
+    <ul>
+      <li>Non sprecare né usare impropriamente l'acqua. La fontanella di carico e quella per la pulizia del pozzetto di scarico non vanno usate per lavare stoviglie o farsi la doccia.</li>
+      <li>È severamente vietato scaricare all'interno delle piazzole. Chi viene sorpreso è segnalato con foto e gli è applicata una penale di Euro 20,00 sul conto dell'intera sosta.</li>
+    </ul>
+
+    <h3>Rifiuti e decoro</h3>
+    <ul>
+      <li>È vietato lasciare rifiuti, sigarette e oggetti ingombranti nelle piazzole, nelle aiuole e nelle zone circostanti.</li>
+      <li>I rifiuti si conferiscono solo in modo differenziato, nella zona di raccolta e senza sacchi trasparenti:
+        <ul>
+          <li><strong>Organico (frazione umida):</strong> carne, pesce, verdura, frutta, tovaglioli sporchi, cialde di caffè e simili. Va gettato senza buste o sacchetti.</li>
+          <li><strong>Plastica:</strong> imballaggi, contenitori, bottiglie.</li>
+          <li><strong>Carta e cartone:</strong> giornali, riviste, libri, cartoni per bevande.</li>
+          <li><strong>Vetro e lattine.</strong></li>
+        </ul>
+      </li>
+      <li>Non è consentito installare fili o corde per stendere panni, teli per ombreggiatura o altro, né nella propria piazzola né in quelle altrui. È vietato legare o ancorare alcunché alle piante o tirare corde.</li>
+      <li>Si richiede il massimo rispetto per il decoro dell'area.</li>
+    </ul>
+  </section>
+
+  <section id="art4-it">
+    <h2>Art. 4 — Ingresso dei caravan</h2>
+    <ol>
+      <li>La gestione può limitare l'ingresso dei caravan per ottimizzare la gestione della struttura. L'ingresso è garantito solo con:
+        <ul>
+          <li>autorizzazione scritta della gestione (e-mail o altra comunicazione scritta riconducibile all'amministrazione dell'area);</li>
+          <li>prenotazione e pagamento tramite il sito example.com, alla pagina dedicata.</li>
+        </ul>
+        In mancanza, la gestione può negare l'ingresso.
+      </li>
+      <li>Durante la sosta il caravan deve restare sempre collegato alla motrice.</li>
+    </ol>
+  </section>
+
+  <section id="ulteriori-it">
+    <h2>Ulteriori divieti, obblighi e facoltà</h2>
+
+    <h3>Divieti</h3>
+    <ul>
+      <li>Scavare buche, anche di piccole dimensioni.</li>
+      <li>Asportare o danneggiare materiali e oggetti di proprietà comunale.</li>
+      <li>Giocare con palloni o oggetti da lancio.</li>
+      <li>Far circolare cani privi di guinzaglio.</li>
+      <li>Lavare e stendere i panni fuori dai mezzi.</li>
+      <li>Transitare e sostare con veicoli a motore diversi da quelli autorizzati.</li>
+      <li>Sostare a lungo con il motore acceso.</li>
+      <li>Usare all'esterno dei camper televisori, radio o altri diffusori sonori, o tenerli all'interno a volume eccessivo, specie nelle ore serali e notturne.</li>
+      <li>Lasciare animali incustoditi nel camper in modo da metterne a rischio l'incolumità. L'eventuale abbandono qualificabile come maltrattamento è segnalato dal Gestore alle Autorità competenti.</li>
+      <li>Danneggiare in qualsiasi modo piante e zone verdi.</li>
+      <li>Modificare, alterare o danneggiare lo stato dei luoghi, degli impianti e delle attrezzature dei posteggi e delle aree comuni.</li>
+      <li>Scaricare qualsiasi materiale, liquido o solido, diverso da quello consentito dal presente regolamento.</li>
+      <li>Scaricare rifiuti organici e acque chiare, grigie e nere su strade e aree pubbliche al di fuori dell'impianto di smaltimento igienico-sanitario dell'area (art. 185, commi 4 e 5, D.Lgs. 285/1992). La violazione comporta la sanzione amministrativa prevista dall'art. 185, comma 6.</li>
+    </ul>
+
+    <h3>Obblighi degli utenti</h3>
+    <ul>
+      <li>Raccogliere le deiezioni dei propri animali da compagnia (cani, gatti, conigli, ecc.), come stabilito dal regolamento comunale vigente.</li>
+      <li>Pulire la piazzola occupata, l'area di carico/scarico delle acque grigie e nere e il blocco servizi, in ragione del loro uso.</li>
+      <li>Ospitare a bordo solo le persone che viaggiano sul veicolo, in numero non superiore ai posti indicati nella carta di circolazione.</li>
+      <li>Mantenere i minorenni sotto la costante custodia degli adulti responsabili.</li>
+      <li>Utilizzare per l'allaccio elettrico cavi, giunti e prese a norma di legge. L'uso dell'allaccio è sotto l'esclusiva responsabilità dell'utente.</li>
+      <li>Riparare a proprie spese i danni arrecati a beni di proprietà comunale.</li>
+      <li>Durante la sosta usare solo gli stabilizzatori di serie, purché non creino pericolo o intralcio, non occupino spazio oltre la piazzola assegnata e non danneggino la pavimentazione.</li>
+    </ul>
+
+    <h3>Facoltà degli utenti</h3>
+    <ul>
+      <li>Rifornirsi d'acqua e scaricare le acque reflue nell'apposito impianto, secondo le modalità indicate dal gestore.</li>
+      <li>Prelevare acqua potabile dalla presa del punto carico/scarico con tubazioni idonee, applicate solo per il tempo strettamente necessario al riempimento del serbatoio. Le tubazioni non devono ostacolare la circolazione di persone e mezzi né minacciarne l'incolumità.</li>
+      <li>Usare l'acqua solo per scopi igienico-sanitari e alimentari.</li>
+    </ul>
+
+    <h3>Interventi urgenti e rimozione</h3>
+    <p>In caso di urgenti interventi tecnico-manutentivi o di comprovate necessità di sicurezza o igiene rappresentate da Autorità competenti, i conducenti spostano prontamente il mezzo. In caso di rifiuto o di assenza del conducente, il mezzo può essere rimosso coattivamente, con spese a carico dell'utente. L'utente non può avanzare pretese verso il Comune o l'eventuale gestore per il disservizio, e restano fermi gli obblighi tariffari per il periodo di sosta.</p>
+  </section>
+
+  <section id="art5-it">
+    <h2>Art. 5 — Prenotazioni</h2>
+    <ol>
+      <li>Data e orario di arrivo indicati in prenotazione vanno rispettati. Un ritardo non segnalato via e-mail o WhatsApp prima dell'arrivo previsto comporta la cancellazione della prenotazione, senza diritto a rimborso né a usufruirne.</li>
+      <li>Non è possibile accedere all'area dopo la chiusura della reception, anche se il ritardo è stato segnalato. Così come non è possibile fare check-out prima dell'apertura della stessa.</li>
+      <li>Il mezzo deve rispettare le misure di lunghezza fornite in prenotazione, comprensive di portabici, portamoto e altri accessori che ne aumentano l'ingombro. In caso contrario il diritto alla prenotazione decade, senza rimborso.</li>
+      <li>In caso di cancellazione che dia diritto al rimborso, questo viene effettuato nella settimana successiva alla data di arrivo originariamente prevista. Dall'importo rimborsato sono in ogni caso detratti i costi di gestione, per un massimo di Euro 2.</li>
+      <li>In fase di prenotazione vanno forniti un numero di telefono e un indirizzo e-mail validi, per consentire di essere contattati.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Informazioni utili</h2>
+    <ul>
+      <li><strong>Colonnine elettriche:</strong> corrente base da 900 W (4 A).</li>
+      <li><strong>Docce calde:</strong> a gettoni da Euro 1,00, durata 4 minuti. Il tasto interno blocca l'acqua ma non il tempo.</li>
+      <li><strong>Fontanelle di carico:</strong> acqua potabile.</li>
+      <li>Ospiti e persone aggiunte vanno segnalati.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Accettazione e avvertenze</h2>
+    <div class="info-box">Con l'ingresso e la sosta nell'area si intende accettato il presente regolamento.</div>
+    <div class="warn-box">Non lasciare oggetti di valore incustoditi: il gestore non risponde di eventuali danni.</div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Example Camper Area</strong> — Regolamento v112026<br>
+  Per domande: <a href="mailto:info@example.com">info@example.com</a>
+</footer>
+
+</div>
+<!-- ═══════════════════════════ /ITALIANO ═══════════════════════════ -->
+
+<!-- ═══════════════════════════ ENGLISH ═══════════════════════════ -->
+<div class="lang" lang="en">
+
+<header>
+  <h1>Rules</h1>
+  <p>Example Motorhome Area — Anytown</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Preamble</h2>
+    <p>Parking in the area is reserved for motorhomes ("autocaravan"), as defined by Art. 54, para. 1, letter m) of Legislative Decree 285/1992: vehicles with special bodywork, permanently equipped for the transport and accommodation of a maximum of seven people, driver included. "Parking" ("sosta") has the meaning given by Art. 185 of the Italian Highway Code.</p>
+    <ol>
+      <li>Vehicles other than those authorised that have entered the car park unlawfully are removed immediately or, if left parked, towed away. Penalties and costs are borne by the driver/owner.</li>
+      <li>Access is also guaranteed to motorhomes that only wish to empty waste water and fill up with water.</li>
+      <li>Access to the area and its services is subject to payment of the amounts due according to the length of stay, at the rates set by resolution of the Municipal Executive (Giunta Comunale). Rates must be displayed to the public.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Art. 1 — Opening hours</h2>
+    <ul class="hours">
+      <li><span>Check-in and check-out</span><span>08:30 – 19:45</span></li>
+      <li><span>Office and payments</span><span>08:30 – 19:45</span></li>
+      <li><span>Cassette emptying</span><span>08:00 – 20:00</span></li>
+      <li><span>Waste-water bay</span><span>08:00 – 20:00</span></li>
+    </ul>
+    <ul>
+      <li><strong>Rate:</strong> the daily rate applies from entry to exit.</li>
+      <li><strong>Departure date:</strong> must be confirmed with the Management on arrival. To extend your stay, notify the Management in good time.</li>
+      <li><strong>Pitch not available:</strong> the customer respects the agreed dates or, if possible, changes pitch.</li>
+      <li><strong>Reservations:</strong> the area operates by reservation; please choose your arrival and departure dates carefully.</li>
+      <li><strong>Waste:</strong> chemical toilet containers and all other waste water must be emptied only during opening hours and only in the dedicated drains of the camper-service area, keeping them clean for the next users.</li>
+      <li><strong>Payments:</strong> cash, credit card or debit card only, during office opening hours.</li>
+      <li><strong>Quiet:</strong> at any hour, behaviour, noisy activities and the use of equipment that cause disturbance are prohibited.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Cost</h2>
+        <p>Euro 20 per 24 hours per vehicle, including electricity (4A/900W) and water filling/waste-water disposal.</p>
+    <p>Supplements per 24 hours:</p>
+    <ul>
+      <li>Electricity 7A (1600W): + Euro 5</li>
+      <li>Electricity 10A (2200W): + Euro 10</li>
+      <li>Car or trailer accompanying the vehicle: + Euro 5</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 2 — Length of stay</h2>
+    <p>Parking is permitted for a maximum of 9 consecutive days. The management reserves the right to allow a shorter stay for particular needs.</p>
+  </section>
+
+  <section>
+    <h2>Art. 3 — Obligations and prohibitions</h2>
+
+    <h3>Parking and traffic</h3>
+    <ul>
+      <li>Parking is permitted only in the designated pitches, with the front wheels facing the internal road.</li>
+      <li>Any form of camping (Art. 185 Legislative Decree 285/1992) and the storage of materials outside the vehicles is prohibited.</li>
+      <li>It is prohibited to occupy space beyond the boundary of the assigned pitch, including with awnings or anything else.</li>
+      <li>It is prohibited to park along the internal road or in a way that obstructs the passage of other vehicles.</li>
+      <li>It is prohibited to park near the entrance or in a way that makes entry or exit manoeuvres difficult.</li>
+      <li>Bicycles, motorcycles and mopeds may only be brought in by hand. Sports of any kind are prohibited inside the area.</li>
+    </ul>
+
+    <h3>Barbecue and cooking</h3>
+    <ul>
+      <li>Barbecues are prohibited on your own pitch and near other pitches. They are allowed only in the spaces indicated by the management, except on windy days, and must be constantly supervised.</li>
+      <li>Cooking outdoors is possible in compliance with safety and decorum rules. Stoves and gas cylinders may be out only while in use, with fire extinguishers clearly visible near the equipment.</li>
+      <li>Anyone who does not follow these rules is reminded and must put away all equipment.</li>
+    </ul>
+
+    <h3>Animals</h3>
+    <ul>
+      <li>Dogs are allowed. Owners must keep them on a lead and take them outside the area to relieve themselves.</li>
+      <li>It is prohibited to let dogs run free inside the area. Owners are personally liable for any damage to persons or property.</li>
+    </ul>
+
+    <h3>Water and waste water</h3>
+    <ul>
+      <li>Do not waste or misuse water. The filling tap and the tap for cleaning the drain must not be used to wash dishes or to shower.</li>
+      <li>Discharging inside the pitches is strictly prohibited. Anyone caught is reported with a photo and charged a penalty of Euro 20.00 on the bill for the entire stay.</li>
+    </ul>
+
+    <h3>Waste and decorum</h3>
+    <ul>
+      <li>It is prohibited to leave rubbish, cigarette butts and bulky objects on the pitches, in the flower beds and in the surrounding areas.</li>
+      <li>Waste must be sorted and deposited only in the collection area, without transparent bags:
+        <ul>
+          <li><strong>Organic (wet fraction):</strong> meat, fish, vegetables, fruit, dirty napkins, coffee pods and the like. To be thrown away without bags.</li>
+          <li><strong>Plastic:</strong> packaging, containers, bottles.</li>
+          <li><strong>Paper and cardboard:</strong> newspapers, magazines, books, beverage cartons.</li>
+          <li><strong>Glass and cans.</strong></li>
+        </ul>
+      </li>
+      <li>It is not permitted to install lines or ropes for drying clothes, shade cloths or anything else, either on your own pitch or on others'. It is prohibited to tie or anchor anything to the plants or to stretch ropes.</li>
+      <li>The utmost respect for the decorum of the area is required.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 4 — Entry of caravans</h2>
+    <ol>
+      <li>The management may limit the entry of caravans in order to optimise the running of the facility. Entry is guaranteed only with:
+        <ul>
+          <li>written authorisation from the management (e-mail or other written communication traceable to the administration of the area);</li>
+          <li>reservation and payment through the website example.com, on the dedicated page.</li>
+        </ul>
+        Otherwise, the management may refuse entry.
+      </li>
+      <li>During the stay the caravan must always remain connected to the towing vehicle.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Further prohibitions, obligations and rights</h2>
+
+    <h3>Prohibitions</h3>
+    <ul>
+      <li>Digging holes, even small ones.</li>
+      <li>Removing or damaging municipal materials and objects.</li>
+      <li>Playing with balls or throwing objects.</li>
+      <li>Letting dogs roam without a lead.</li>
+      <li>Washing and hanging out clothes outside the vehicles.</li>
+      <li>Driving and parking motor vehicles other than those authorised.</li>
+      <li>Parking for long periods with the engine running.</li>
+      <li>Using televisions, radios or other sound devices outside the motorhomes, or keeping them inside at excessive volume, especially in the evening and at night.</li>
+      <li>Leaving animals unattended in the motorhome in a way that endangers their safety. Any abandonment amounting to ill-treatment is reported by the Operator to the competent Authorities.</li>
+      <li>Damaging plants and green areas in any way.</li>
+      <li>Modifying, altering or damaging the state of the premises, the facilities and the equipment of the pitches and common areas.</li>
+      <li>Discharging any material, liquid or solid, other than that permitted by these rules.</li>
+      <li>Discharging organic waste and clean, grey and black water onto roads and public areas outside the area's hygienic-sanitary disposal facility (Art. 185, paras. 4 and 5, Legislative Decree 285/1992). Violation carries the administrative penalty provided for by Art. 185, para. 6.</li>
+    </ul>
+
+    <h3>Users' obligations</h3>
+    <ul>
+      <li>Pick up the droppings of your pets (dogs, cats, rabbits, etc.), as established by the municipal regulation in force.</li>
+      <li>Clean the pitch occupied, the grey and black water loading/unloading area and the service block, in proportion to their use.</li>
+      <li>Host on board only the people travelling in the vehicle, in a number not exceeding the seats indicated in the vehicle registration document.</li>
+      <li>Keep minors under the constant supervision of the responsible adults.</li>
+      <li>Use cables, joints and sockets that comply with the law for the electrical connection. Use of the connection is the sole responsibility of the user.</li>
+      <li>Repair at your own expense any damage caused to municipal property.</li>
+      <li>During the stay use only the standard stabilisers, provided they do not create danger or obstruction, do not take up space beyond the assigned pitch and do not damage the paving.</li>
+    </ul>
+
+    <h3>Users' rights</h3>
+    <ul>
+      <li>Take on water and empty waste water at the dedicated facility, in the manner indicated by the operator.</li>
+      <li>Draw drinking water from the outlet at the loading/unloading point using suitable hoses, connected only for the time strictly necessary to fill the tank. Hoses must not obstruct the movement of people and vehicles nor endanger their safety.</li>
+      <li>Use water only for hygienic-sanitary and food purposes.</li>
+    </ul>
+
+    <h3>Urgent interventions and removal</h3>
+    <p>In the event of urgent technical or maintenance work, or of proven safety or hygiene needs reported by the competent Authorities, drivers must promptly move their vehicle. In the event of refusal or if the driver is absent, the vehicle may be forcibly removed, at the user's expense. The user may make no claims against the Municipality or the operator for the inconvenience, and the tariff obligations for the period of stay remain in force.</p>
+  </section>
+
+  <section>
+    <h2>Art. 5 — Reservations</h2>
+    <ol>
+      <li>The arrival date and time indicated in the reservation must be respected. A delay not reported by e-mail or WhatsApp before the expected arrival results in cancellation of the reservation, with no right to a refund or to make use of it.</li>
+      <li>It is not possible to enter the area after the reception has closed, even if the delay was reported. Likewise, it is not possible to check out before the reception opens.</li>
+      <li>The vehicle must respect the length provided in the reservation, including bike racks, motorbike carriers and any other accessory that increases its overall size. Otherwise the right to the reservation lapses, with no refund.</li>
+      <li>If a cancellation gives the right to a refund, the refund is made in the week following the originally scheduled arrival date. Management costs, up to a maximum of Euro 2, are deducted from the refunded amount in any case.</li>
+      <li>When booking, a valid telephone number and e-mail address must be provided so that you can be contacted.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Useful information</h2>
+    <ul>
+      <li><strong>Electric posts:</strong> basic current of 900 W (4 A).</li>
+      <li><strong>Hot showers:</strong> token-operated, Euro 1.00, lasting 4 minutes. The internal button stops the water but not the timer.</li>
+      <li><strong>Filling taps:</strong> drinking water.</li>
+      <li>Guests and additional persons must be reported.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Acceptance and warnings</h2>
+    <div class="info-box">By entering and parking in the area, these rules are deemed accepted.</div>
+    <div class="warn-box">Do not leave valuables unattended: the operator is not liable for any damage.</div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Example Camper Area</strong> — Rules v112026<br>
+  Questions: <a href="mailto:info@example.com">info@example.com</a>
+</footer>
+
+</div>
+<!-- ═══════════════════════════ /ENGLISH ═══════════════════════════ -->
+
+<!-- ═══════════════════════════ FRANÇAIS ═══════════════════════════ -->
+<div class="lang" lang="fr">
+
+<header>
+  <h1>Règlement</h1>
+  <p>Aire de camping-cars « Example » — Anytown</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Préambule</h2>
+    <p>Le stationnement dans l'aire est réservé aux camping-cars (« autocaravan »), tels que définis par l'art. 54, al. 1, lett. m) du décret législatif 285/1992 : véhicules à carrosserie spéciale, équipés de façon permanente pour le transport et l'hébergement de sept personnes au maximum, conducteur compris. Par « stationnement » (« sosta »), on entend ce que prévoit l'art. 185 du Code de la route italien.</p>
+    <ol>
+      <li>Les véhicules autres que ceux autorisés, entrés abusivement dans le parking, sont éloignés immédiatement ou, s'ils sont laissés en stationnement, enlevés d'office. Les sanctions et les frais sont à la charge du conducteur/propriétaire.</li>
+      <li>L'accès est également garanti aux camping-cars qui souhaitent uniquement vidanger les eaux usées et faire le plein d'eau.</li>
+      <li>L'accès à l'aire et aux services est subordonné au paiement des sommes dues en fonction de la durée du stationnement, selon les tarifs fixés par délibération de la Giunta Comunale (exécutif municipal). Les tarifs doivent être affichés au public.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Art. 1 — Horaires</h2>
+    <ul class="hours">
+      <li><span>Check-in et check-out</span><span>08:30 – 19:45</span></li>
+      <li><span>Bureau et paiements</span><span>08:30 – 19:45</span></li>
+      <li><span>Vidange des cassettes</span><span>08:00 – 20:00</span></li>
+      <li><span>Emplacement de vidange</span><span>08:00 – 20:00</span></li>
+    </ul>
+    <ul>
+      <li><strong>Tarif :</strong> le tarif journalier s'applique de l'entrée à la sortie.</li>
+      <li><strong>Date de départ :</strong> doit être confirmée à la Direction à l'arrivée. Pour prolonger le séjour, avertir la Direction à temps.</li>
+      <li><strong>Place non disponible :</strong> le client respecte les dates convenues ou, si possible, change d'emplacement.</li>
+      <li><strong>Réservation :</strong> l'aire fonctionne sur réservation ; il est conseillé de définir avec attention les dates d'arrivée et de départ.</li>
+      <li><strong>Vidanges :</strong> les réservoirs des toilettes chimiques et toutes les autres eaux usées doivent être vidés uniquement pendant les heures d'ouverture et dans les regards prévus à cet effet de l'aire de camping-car service, en les maintenant propres pour les utilisateurs suivants.</li>
+      <li><strong>Paiements :</strong> uniquement en espèces, par carte de crédit ou carte bancaire, pendant les heures d'ouverture du bureau.</li>
+      <li><strong>Tranquillité :</strong> à toute heure, sont interdits les comportements, les activités bruyantes et l'usage d'appareils qui provoquent une gêne.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Coût</h2>
+        <p>20 euros pour 24 heures par véhicule, électricité (4A/900W) et remplissage/vidange des eaux compris.</p>
+    <p>Suppléments pour 24 heures :</p>
+    <ul>
+      <li>Électricité 7A (1600W) : + 5 euros</li>
+      <li>Électricité 10A (2200W) : + 10 euros</li>
+      <li>Voiture ou remorque accompagnant le véhicule : + 5 euros</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 2 — Durée du stationnement</h2>
+    <p>Le stationnement est autorisé pour un maximum de 9 jours consécutifs. La direction se réserve le droit d'autoriser un séjour plus court pour des nécessités particulières.</p>
+  </section>
+
+  <section>
+    <h2>Art. 3 — Obligations et interdictions</h2>
+
+    <h3>Stationnement et circulation</h3>
+    <ul>
+      <li>Le stationnement est autorisé uniquement dans les emplacements prévus, avec les roues avant tournées vers l'allée intérieure.</li>
+      <li>Toute forme de camping (art. 185 décret législatif 285/1992) et le dépôt de matériel à l'extérieur des véhicules sont interdits.</li>
+      <li>Il est interdit d'occuper de l'espace au-delà de la délimitation de l'emplacement attribué, y compris avec des auvents ou autre.</li>
+      <li>Il est interdit de stationner le long de l'allée intérieure ou de manière à gêner le passage des autres véhicules.</li>
+      <li>Il est interdit de stationner à proximité de l'entrée ou de manière à rendre difficile la manœuvre d'entrée ou de sortie.</li>
+      <li>Les vélos, motos et cyclomoteurs ne peuvent être introduits qu'à la main. Toute pratique sportive est interdite à l'intérieur de l'aire.</li>
+    </ul>
+
+    <h3>Barbecue et cuisine</h3>
+    <ul>
+      <li>Le barbecue est interdit sur son propre emplacement et près des autres emplacements. Il n'est admis que dans les espaces indiqués par la direction, sauf les jours de vent, et doit être constamment surveillé.</li>
+      <li>Il est possible de cuisiner à l'extérieur dans le respect des règles de sécurité et de bonne tenue. Les réchauds et les bouteilles de gaz ne peuvent être sortis que pendant l'utilisation, avec des extincteurs bien visibles près du matériel.</li>
+      <li>Quiconque ne respecte pas ces règles est rappelé à l'ordre et doit ranger tout le matériel.</li>
+    </ul>
+
+    <h3>Animaux</h3>
+    <ul>
+      <li>Les chiens sont admis. Les propriétaires les tiennent en laisse et les accompagnent à l'extérieur pour leurs besoins.</li>
+      <li>Il est interdit de laisser les chiens en liberté à l'intérieur de l'aire. Les propriétaires répondent personnellement des éventuels dommages aux personnes ou aux biens.</li>
+    </ul>
+
+    <h3>Eau et vidanges</h3>
+    <ul>
+      <li>Ne pas gaspiller ni utiliser l'eau de manière inappropriée. Le robinet de remplissage et celui destiné au nettoyage du regard de vidange ne doivent pas servir à laver la vaisselle ou à se doucher.</li>
+      <li>Il est strictement interdit de vidanger à l'intérieur des emplacements. Toute personne prise sur le fait est signalée par photo et se voit appliquer une pénalité de 20,00 euros sur la facture de l'ensemble du séjour.</li>
+    </ul>
+
+    <h3>Déchets et bonne tenue</h3>
+    <ul>
+      <li>Il est interdit de laisser des déchets, des mégots et des objets encombrants sur les emplacements, dans les massifs et dans les zones environnantes.</li>
+      <li>Les déchets doivent être triés et déposés uniquement dans la zone de collecte, sans sacs transparents :
+        <ul>
+          <li><strong>Organique (fraction humide) :</strong> viande, poisson, légumes, fruits, serviettes sales, dosettes de café et similaires. À jeter sans sachets ni sacs.</li>
+          <li><strong>Plastique :</strong> emballages, contenants, bouteilles.</li>
+          <li><strong>Papier et carton :</strong> journaux, magazines, livres, briques de boisson.</li>
+          <li><strong>Verre et canettes.</strong></li>
+        </ul>
+      </li>
+      <li>Il n'est pas permis d'installer des fils ou des cordes pour étendre le linge, des bâches d'ombrage ou autre, ni sur son propre emplacement ni sur ceux des autres. Il est interdit de lier ou d'ancrer quoi que ce soit aux plantes ou de tendre des cordes.</li>
+      <li>Le plus grand respect de la bonne tenue de l'aire est demandé.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 4 — Entrée des caravanes</h2>
+    <ol>
+      <li>La direction peut limiter l'entrée des caravanes afin d'optimiser la gestion de la structure. L'entrée n'est garantie que :
+        <ul>
+          <li>avec une autorisation écrite de la direction (e-mail ou autre communication écrite imputable à l'administration de l'aire) ;</li>
+          <li>avec une réservation et un paiement effectués via le site example.com, sur la page dédiée.</li>
+        </ul>
+        À défaut, la direction peut refuser l'entrée.
+      </li>
+      <li>Pendant le séjour, la caravane doit toujours rester attelée au véhicule tracteur.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Autres interdictions, obligations et facultés</h2>
+
+    <h3>Interdictions</h3>
+    <ul>
+      <li>Creuser des trous, même de petite taille.</li>
+      <li>Emporter ou endommager des matériaux et objets appartenant à la commune.</li>
+      <li>Jouer avec des ballons ou des objets à lancer.</li>
+      <li>Laisser circuler des chiens sans laisse.</li>
+      <li>Laver et étendre le linge à l'extérieur des véhicules.</li>
+      <li>Circuler et stationner avec des véhicules à moteur autres que ceux autorisés.</li>
+      <li>Stationner longtemps avec le moteur allumé.</li>
+      <li>Utiliser à l'extérieur des camping-cars des téléviseurs, radios ou autres diffuseurs sonores, ou les garder à l'intérieur à un volume excessif, notamment en soirée et la nuit.</li>
+      <li>Laisser des animaux sans surveillance dans le camping-car de manière à mettre leur sécurité en danger. Tout abandon assimilable à de la maltraitance est signalé par le Gestionnaire aux Autorités compétentes.</li>
+      <li>Endommager de quelque manière que ce soit les plantes et les espaces verts.</li>
+      <li>Modifier, altérer ou endommager l'état des lieux, des installations et des équipements des emplacements et des zones communes.</li>
+      <li>Déverser toute matière, liquide ou solide, autre que celle permise par le présent règlement.</li>
+      <li>Déverser des déchets organiques et des eaux claires, grises et noires sur les routes et les zones publiques en dehors de l'installation d'évacuation hygiénique et sanitaire de l'aire (art. 185, al. 4 et 5, décret législatif 285/1992). La violation entraîne la sanction administrative prévue par l'art. 185, al. 6.</li>
+    </ul>
+
+    <h3>Obligations des usagers</h3>
+    <ul>
+      <li>Ramasser les déjections de ses animaux de compagnie (chiens, chats, lapins, etc.), comme le prévoit le règlement communal en vigueur.</li>
+      <li>Nettoyer l'emplacement occupé, la zone de remplissage/vidange des eaux grises et noires et le bloc sanitaire, en fonction de leur utilisation.</li>
+      <li>N'accueillir à bord que les personnes qui voyagent dans le véhicule, en nombre non supérieur aux places indiquées sur la carte grise.</li>
+      <li>Maintenir les mineurs sous la surveillance constante des adultes responsables.</li>
+      <li>Utiliser pour le branchement électrique des câbles, raccords et prises conformes à la loi. L'usage du branchement relève de la seule responsabilité de l'usager.</li>
+      <li>Réparer à ses frais les dommages causés aux biens communaux.</li>
+      <li>Pendant le séjour, n'utiliser que les stabilisateurs de série, à condition qu'ils ne créent ni danger ni gêne, n'occupent pas d'espace au-delà de l'emplacement attribué et n'endommagent pas le revêtement.</li>
+    </ul>
+
+    <h3>Facultés des usagers</h3>
+    <ul>
+      <li>Faire le plein d'eau et vidanger les eaux usées dans l'installation prévue, selon les modalités indiquées par le gestionnaire.</li>
+      <li>Prélever de l'eau potable à la prise du point de remplissage/vidange avec des tuyaux adaptés, raccordés uniquement le temps strictement nécessaire au remplissage du réservoir. Les tuyaux ne doivent pas gêner la circulation des personnes et des véhicules ni menacer leur sécurité.</li>
+      <li>Utiliser l'eau uniquement à des fins d'hygiène et d'alimentation.</li>
+    </ul>
+
+    <h3>Interventions urgentes et enlèvement</h3>
+    <p>En cas d'interventions techniques ou d'entretien urgentes, ou de nécessités avérées de sécurité ou d'hygiène signalées par les Autorités compétentes, les conducteurs déplacent promptement leur véhicule. En cas de refus ou d'absence du conducteur, le véhicule peut être enlevé d'office, aux frais de l'usager. L'usager ne peut formuler aucune prétention à l'égard de la Commune ou du gestionnaire éventuel pour la gêne occasionnée, et les obligations tarifaires pour la période de stationnement demeurent.</p>
+  </section>
+
+  <section>
+    <h2>Art. 5 — Réservations</h2>
+    <ol>
+      <li>La date et l'heure d'arrivée indiquées dans la réservation doivent être respectées. Un retard non signalé par e-mail ou WhatsApp avant l'arrivée prévue entraîne l'annulation de la réservation, sans droit à remboursement ni à en bénéficier.</li>
+      <li>Il n'est pas possible d'accéder à l'aire après la fermeture de la réception, même si le retard a été signalé. De même, il n'est pas possible de faire le check-out avant l'ouverture de celle-ci.</li>
+      <li>Le véhicule doit respecter les dimensions de longueur indiquées lors de la réservation, y compris porte-vélos, porte-motos et autres accessoires qui en augmentent l'encombrement. Dans le cas contraire, le droit à la réservation est perdu, sans remboursement.</li>
+      <li>Si une annulation donne droit à un remboursement, celui-ci est effectué la semaine suivant la date d'arrivée initialement prévue. Les frais de gestion, dans la limite de 2 euros, sont dans tous les cas déduits du montant remboursé.</li>
+      <li>Lors de la réservation, un numéro de téléphone et une adresse e-mail valides doivent être fournis afin de pouvoir être contacté.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Informations utiles</h2>
+    <ul>
+      <li><strong>Bornes électriques :</strong> courant de base de 900 W (4 A).</li>
+      <li><strong>Douches chaudes :</strong> à jetons de 1,00 euro, durée 4 minutes. Le bouton intérieur arrête l'eau mais pas le temps.</li>
+      <li><strong>Robinets de remplissage :</strong> eau potable.</li>
+      <li>Les invités et les personnes supplémentaires doivent être signalés.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Acceptation et avertissements</h2>
+    <div class="info-box">Par l'entrée et le stationnement dans l'aire, le présent règlement est réputé accepté.</div>
+    <div class="warn-box">Ne laissez pas d'objets de valeur sans surveillance : le gestionnaire n'est pas responsable des éventuels dommages.</div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Example Camper Area</strong> — Règlement v112026<br>
+  Pour toute question : <a href="mailto:info@example.com">info@example.com</a>
+</footer>
+
+</div>
+<!-- ═══════════════════════════ /FRANÇAIS ═══════════════════════════ -->
+
+<!-- ═══════════════════════════ DEUTSCH ═══════════════════════════ -->
+<div class="lang" lang="de">
+
+<header>
+  <h1>Platzordnung</h1>
+  <p>Wohnmobilstellplatz „Example“ — Anytown</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Präambel</h2>
+    <p>Das Parken auf dem Gelände ist Wohnmobilen („autocaravan“) vorbehalten, wie in Art. 54 Abs. 1 Buchst. m) des Gesetzesdekrets 285/1992 definiert: Fahrzeuge mit Sonderaufbau, die dauerhaft für die Beförderung und Unterbringung von höchstens sieben Personen, einschließlich Fahrer, ausgerüstet sind. Unter „Parken“ („sosta“) ist das zu verstehen, was Art. 185 der italienischen Straßenverkehrsordnung vorsieht.</p>
+    <ol>
+      <li>Andere als die zugelassenen Fahrzeuge, die unbefugt auf den Parkplatz gelangt sind, werden sofort entfernt oder, wenn sie dort abgestellt bleiben, zwangsweise abgeschleppt. Strafen und Kosten gehen zu Lasten des Fahrers/Eigentümers.</li>
+      <li>Der Zugang ist auch für Wohnmobile gewährleistet, die ausschließlich das Abwasser entleeren und Wasser aufnehmen möchten.</li>
+      <li>Der Zugang zum Gelände und zu den Diensten setzt die Zahlung der nach Aufenthaltsdauer geschuldeten Beträge voraus, gemäß den durch Beschluss der Giunta Comunale (Gemeindeausschuss) festgelegten Tarifen. Die Tarife müssen öffentlich ausgehängt werden.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Art. 1 — Zeiten</h2>
+    <ul class="hours">
+      <li><span>Check-in und Check-out</span><span>08:30 – 19:45</span></li>
+      <li><span>Büro und Zahlungen</span><span>08:30 – 19:45</span></li>
+      <li><span>Entleerung der Kassette</span><span>08:00 – 20:00</span></li>
+      <li><span>Entsorgungsplatz</span><span>08:00 – 20:00</span></li>
+    </ul>
+    <ul>
+      <li><strong>Tarif:</strong> Der Tagestarif gilt von der Einfahrt bis zur Ausfahrt.</li>
+      <li><strong>Abreisedatum:</strong> Es ist bei der Ankunft bei der Leitung zu bestätigen. Zur Verlängerung des Aufenthalts ist die Leitung rechtzeitig zu informieren.</li>
+      <li><strong>Platz nicht verfügbar:</strong> Der Kunde hält die vereinbarten Daten ein oder wechselt, wenn möglich, den Stellplatz.</li>
+      <li><strong>Reservierung:</strong> Der Platz arbeitet auf Reservierung; es wird empfohlen, An- und Abreisedatum sorgfältig festzulegen.</li>
+      <li><strong>Entsorgung:</strong> Die Behälter der Chemietoiletten und alle anderen Abwässer dürfen nur während der Öffnungszeiten und nur in den dafür vorgesehenen Schächten des Camper-Service-Bereichs geleert werden; sie sind für die nachfolgenden Nutzer sauber zu halten.</li>
+      <li><strong>Zahlungen:</strong> nur Bargeld, Kreditkarte oder Bankkarte, während der Öffnungszeiten des Büros.</li>
+      <li><strong>Ruhe:</strong> Zu jeder Zeit sind Verhaltensweisen, lärmende Tätigkeiten und der Gebrauch von Geräten verboten, die Störungen verursachen.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Kosten</h2>
+        <p>20 Euro pro 24 Stunden und Fahrzeug, einschließlich Strom (4A/900W) und Wasseraufnahme/Abwasserentsorgung.</p>
+    <p>Zuschläge pro 24 Stunden:</p>
+    <ul>
+      <li>Strom 7A (1600W): + 5 Euro</li>
+      <li>Strom 10A (2200W): + 10 Euro</li>
+      <li>Pkw oder Anhänger am Fahrzeug: + 5 Euro</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 2 — Aufenthaltsdauer</h2>
+    <p>Der Aufenthalt ist für höchstens 9 aufeinanderfolgende Tage gestattet. Die Leitung behält sich das Recht vor, bei besonderem Bedarf einen kürzeren Aufenthalt zu gestatten.</p>
+  </section>
+
+  <section>
+    <h2>Art. 3 — Pflichten und Verbote</h2>
+
+    <h3>Parken und Verkehr</h3>
+    <ul>
+      <li>Das Parken ist nur auf den dafür vorgesehenen Stellplätzen erlaubt, mit den Vorderrädern zur Innenstraße gerichtet.</li>
+      <li>Jede Form des Campierens (Art. 185 Gesetzesdekret 285/1992) und das Ablagern von Material außerhalb der Fahrzeuge ist verboten.</li>
+      <li>Es ist verboten, über die Begrenzung des zugewiesenen Stellplatzes hinaus Platz zu beanspruchen, auch mit Markisen oder Ähnlichem.</li>
+      <li>Es ist verboten, entlang der Innenstraße oder so zu parken, dass der Durchgangsverkehr anderer Fahrzeuge behindert wird.</li>
+      <li>Es ist verboten, in der Nähe der Zufahrt oder so zu parken, dass das Ein- oder Ausfahren erschwert wird.</li>
+      <li>Fahrräder, Motorräder und Mopeds dürfen nur geschoben hereingebracht werden. Jede Art von Sport innerhalb des Geländes ist verboten.</li>
+    </ul>
+
+    <h3>Grillen und Kochen</h3>
+    <ul>
+      <li>Grillen ist auf dem eigenen Stellplatz und in der Nähe anderer Stellplätze verboten. Es ist nur in den von der Leitung angegebenen Bereichen zulässig, außer an windigen Tagen, und muss ständig beaufsichtigt werden.</li>
+      <li>Das Kochen im Freien ist unter Beachtung der Sicherheitsvorschriften und des Anstands möglich. Kocher und Gasflaschen dürfen nur während der Benutzung draußen stehen, mit gut sichtbaren Feuerlöschern in der Nähe der Geräte.</li>
+      <li>Wer diese Regeln nicht einhält, wird ermahnt und muss alle Geräte wegräumen.</li>
+    </ul>
+
+    <h3>Tiere</h3>
+    <ul>
+      <li>Hunde sind erlaubt. Die Besitzer halten sie an der Leine und führen sie für ihre Bedürfnisse nach draußen.</li>
+      <li>Es ist verboten, Hunde innerhalb des Geländes frei laufen zu lassen. Die Besitzer haften persönlich für etwaige Schäden an Personen oder Sachen.</li>
+    </ul>
+
+    <h3>Wasser und Abwasser</h3>
+    <ul>
+      <li>Wasser nicht verschwenden und nicht unsachgemäß verwenden. Der Füllhahn und der Hahn zur Reinigung des Entsorgungsschachts dürfen nicht zum Spülen von Geschirr oder zum Duschen benutzt werden.</li>
+      <li>Das Ablassen innerhalb der Stellplätze ist streng verboten. Wer dabei ertappt wird, wird per Foto gemeldet und mit einer Strafe von 20,00 Euro auf der Rechnung für den gesamten Aufenthalt belegt.</li>
+    </ul>
+
+    <h3>Abfall und Sauberkeit</h3>
+    <ul>
+      <li>Es ist verboten, Abfälle, Zigarettenkippen und sperrige Gegenstände auf den Stellplätzen, in den Beeten und in den umliegenden Bereichen zu hinterlassen.</li>
+      <li>Abfälle sind nur getrennt, im Sammelbereich und ohne transparente Säcke zu entsorgen:
+        <ul>
+          <li><strong>Bioabfall (Feuchtanteil):</strong> Fleisch, Fisch, Gemüse, Obst, schmutzige Servietten, Kaffeepads und Ähnliches. Ohne Beutel oder Tüten einzuwerfen.</li>
+          <li><strong>Kunststoff:</strong> Verpackungen, Behälter, Flaschen.</li>
+          <li><strong>Papier und Pappe:</strong> Zeitungen, Zeitschriften, Bücher, Getränkekartons.</li>
+          <li><strong>Glas und Dosen.</strong></li>
+        </ul>
+      </li>
+      <li>Es ist nicht gestattet, Leinen oder Seile zum Aufhängen von Wäsche, Schattentücher oder Ähnliches anzubringen, weder auf dem eigenen noch auf fremden Stellplätzen. Es ist verboten, etwas an Pflanzen festzubinden oder zu verankern oder Seile zu spannen.</li>
+      <li>Es wird größte Rücksichtnahme auf das Erscheinungsbild des Geländes verlangt.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 4 — Zufahrt von Wohnwagen</h2>
+    <ol>
+      <li>Die Leitung kann die Zufahrt von Wohnwagen beschränken, um den Betrieb der Anlage zu optimieren. Die Zufahrt ist nur gewährleistet mit:
+        <ul>
+          <li>schriftlicher Genehmigung der Leitung (E-Mail oder andere schriftliche Mitteilung, die der Verwaltung des Platzes zuzurechnen ist);</li>
+          <li>Reservierung und Zahlung über die Website example.com, auf der dafür vorgesehenen Seite.</li>
+        </ul>
+        Andernfalls kann die Leitung die Zufahrt verweigern.
+      </li>
+      <li>Während des Aufenthalts muss der Wohnwagen stets mit dem Zugfahrzeug verbunden bleiben.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Weitere Verbote, Pflichten und Befugnisse</h2>
+
+    <h3>Verbote</h3>
+    <ul>
+      <li>Löcher graben, auch kleine.</li>
+      <li>Gemeindeeigene Materialien und Gegenstände entfernen oder beschädigen.</li>
+      <li>Mit Bällen oder Wurfgegenständen spielen.</li>
+      <li>Hunde ohne Leine laufen lassen.</li>
+      <li>Wäsche außerhalb der Fahrzeuge waschen und aufhängen.</li>
+      <li>Mit anderen als den zugelassenen Kraftfahrzeugen fahren und parken.</li>
+      <li>Längere Zeit mit laufendem Motor stehen.</li>
+      <li>Außerhalb der Wohnmobile Fernseher, Radios oder andere Tongeräte benutzen oder sie im Innenraum in übermäßiger Lautstärke betreiben, besonders abends und nachts.</li>
+      <li>Tiere im Wohnmobil unbeaufsichtigt lassen, sodass ihre Unversehrtheit gefährdet wird. Eine etwaige Aussetzung, die als Tierquälerei einzustufen ist, wird vom Betreiber den zuständigen Behörden gemeldet.</li>
+      <li>Pflanzen und Grünflächen in irgendeiner Weise beschädigen.</li>
+      <li>Den Zustand der Örtlichkeiten, der Anlagen und der Ausstattung der Stellplätze und der Gemeinschaftsbereiche verändern, umgestalten oder beschädigen.</li>
+      <li>Irgendein Material, flüssig oder fest, ablassen, das nicht nach dieser Platzordnung zulässig ist.</li>
+      <li>Organische Abfälle sowie Frisch-, Grau- und Schwarzwasser auf Straßen und öffentlichen Flächen außerhalb der hygienisch-sanitären Entsorgungsanlage des Platzes ablassen (Art. 185 Abs. 4 und 5 Gesetzesdekret 285/1992). Der Verstoß zieht die in Art. 185 Abs. 6 vorgesehene Verwaltungsstrafe nach sich.</li>
+    </ul>
+
+    <h3>Pflichten der Nutzer</h3>
+    <ul>
+      <li>Die Hinterlassenschaften der eigenen Haustiere (Hunde, Katzen, Kaninchen usw.) aufsammeln, wie in der geltenden Gemeindeordnung festgelegt.</li>
+      <li>Den belegten Stellplatz, den Bereich zur Aufnahme/Entsorgung von Grau- und Schwarzwasser und den Sanitärblock entsprechend ihrer Nutzung reinigen.</li>
+      <li>An Bord nur die im Fahrzeug reisenden Personen aufnehmen, in einer Zahl, die die im Fahrzeugschein angegebenen Plätze nicht übersteigt.</li>
+      <li>Minderjährige unter ständiger Aufsicht der verantwortlichen Erwachsenen halten.</li>
+      <li>Für den Stromanschluss gesetzeskonforme Kabel, Verbindungen und Steckdosen verwenden. Die Nutzung des Anschlusses erfolgt in alleiniger Verantwortung des Nutzers.</li>
+      <li>Schäden an gemeindeeigenem Eigentum auf eigene Kosten beheben.</li>
+      <li>Während des Aufenthalts nur die serienmäßigen Stabilisatoren verwenden, sofern sie keine Gefahr oder Behinderung verursachen, keinen Platz über den zugewiesenen Stellplatz hinaus beanspruchen und den Belag nicht beschädigen.</li>
+    </ul>
+
+    <h3>Befugnisse der Nutzer</h3>
+    <ul>
+      <li>Wasser aufnehmen und Abwasser in der dafür vorgesehenen Anlage entleeren, nach den vom Betreiber angegebenen Modalitäten.</li>
+      <li>Trinkwasser am Anschluss der Aufnahme-/Entsorgungsstelle mit geeigneten Schläuchen entnehmen, die nur so lange angeschlossen werden, wie zum Füllen des Tanks unbedingt nötig. Die Schläuche dürfen den Verkehr von Personen und Fahrzeugen nicht behindern und deren Sicherheit nicht gefährden.</li>
+      <li>Das Wasser nur für hygienisch-sanitäre und Ernährungszwecke verwenden.</li>
+    </ul>
+
+    <h3>Dringende Eingriffe und Entfernung</h3>
+    <p>Bei dringenden technischen oder Wartungseingriffen oder bei nachgewiesenen, von den zuständigen Behörden geltend gemachten Sicherheits- oder Hygienenotwendigkeiten versetzen die Fahrer ihr Fahrzeug unverzüglich. Bei Weigerung oder Abwesenheit des Fahrers kann das Fahrzeug zwangsweise entfernt werden, auf Kosten des Nutzers. Der Nutzer kann gegenüber der Gemeinde oder dem etwaigen Betreiber keine Ansprüche wegen der Unannehmlichkeiten geltend machen, und die Tarifpflichten für den Aufenthaltszeitraum bleiben bestehen.</p>
+  </section>
+
+  <section>
+    <h2>Art. 5 — Reservierungen</h2>
+    <ol>
+      <li>Das in der Reservierung angegebene Ankunftsdatum und die Ankunftszeit sind einzuhalten. Eine nicht vor der voraussichtlichen Ankunft per E-Mail oder WhatsApp gemeldete Verspätung führt zur Stornierung der Reservierung, ohne Anspruch auf Rückerstattung oder auf deren Nutzung.</li>
+      <li>Der Zugang zum Gelände ist nach Schließung der Rezeption nicht möglich, auch wenn die Verspätung gemeldet wurde. Ebenso ist ein Check-out vor Öffnung der Rezeption nicht möglich.</li>
+      <li>Das Fahrzeug muss die bei der Reservierung angegebene Länge einhalten, einschließlich Fahrradträger, Motorradträger und sonstigem Zubehör, das die Abmessungen vergrößert. Andernfalls erlischt der Anspruch auf die Reservierung, ohne Rückerstattung.</li>
+      <li>Gibt eine Stornierung Anspruch auf Rückerstattung, erfolgt diese in der Woche nach dem ursprünglich vorgesehenen Ankunftsdatum. Vom erstatteten Betrag werden in jedem Fall die Bearbeitungskosten abgezogen, höchstens jedoch 2 Euro.</li>
+      <li>Bei der Reservierung sind eine gültige Telefonnummer und E-Mail-Adresse anzugeben, damit Sie kontaktiert werden können.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Nützliche Informationen</h2>
+    <ul>
+      <li><strong>Stromsäulen:</strong> Grundstrom von 900 W (4 A).</li>
+      <li><strong>Warmduschen:</strong> mit Münzen zu 1,00 Euro, Dauer 4 Minuten. Die Taste im Inneren stoppt das Wasser, aber nicht die Zeit.</li>
+      <li><strong>Wasserhähne zur Aufnahme:</strong> Trinkwasser.</li>
+      <li>Gäste und zusätzliche Personen sind zu melden.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Akzeptanz und Hinweise</h2>
+    <div class="info-box">Mit der Einfahrt und dem Aufenthalt auf dem Gelände gilt diese Platzordnung als akzeptiert.</div>
+    <div class="warn-box">Keine Wertgegenstände unbeaufsichtigt lassen: Der Betreiber haftet nicht für etwaige Schäden.</div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Example Camper Area</strong> — Platzordnung v112026<br>
+  Bei Fragen: <a href="mailto:info@example.com">info@example.com</a>
+</footer>
+
+</div>
+<!-- ═══════════════════════════ /DEUTSCH ═══════════════════════════ -->
+
+<!-- ═══════════════════════════ ESPAÑOL ═══════════════════════════ -->
+<div class="lang" lang="es">
+
+<header>
+  <h1>Reglamento</h1>
+  <p>Área de autocaravanas «Example» — Anytown</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>Preámbulo</h2>
+    <p>El estacionamiento en el área está reservado a las autocaravanas («autocaravan»), tal como las define el art. 54, apdo. 1, letra m) del Decreto Legislativo 285/1992: vehículos con carrocería especial, equipados de forma permanente para el transporte y el alojamiento de siete personas como máximo, incluido el conductor. Por «estacionamiento» («sosta») se entiende lo dispuesto en el art. 185 del Código de la Circulación italiano.</p>
+    <ol>
+      <li>Los vehículos distintos de los autorizados que hayan entrado indebidamente en el aparcamiento son desalojados de inmediato o, si se dejan estacionados, retirados de oficio. Las sanciones y los gastos corren a cargo del conductor/propietario.</li>
+      <li>El acceso está garantizado también a las autocaravanas que deseen realizar únicamente el vaciado de las aguas residuales y la carga de agua.</li>
+      <li>El acceso al área y a los servicios está supeditado al pago de las sumas debidas en razón de la duración del estacionamiento, según las tarifas establecidas por acuerdo de la Giunta Comunale (junta municipal). Las tarifas deben estar expuestas al público.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Art. 1 — Horarios</h2>
+    <ul class="hours">
+      <li><span>Check-in y check-out</span><span>08:30 – 19:45</span></li>
+      <li><span>Oficina y pagos</span><span>08:30 – 19:45</span></li>
+      <li><span>Vaciado de cassette</span><span>08:00 – 20:00</span></li>
+      <li><span>Parcela de vaciado</span><span>08:00 – 20:00</span></li>
+    </ul>
+    <ul>
+      <li><strong>Tarifa:</strong> la tarifa diaria se aplica desde la entrada hasta la salida.</li>
+      <li><strong>Fecha de salida:</strong> debe confirmarse en la Dirección a la llegada. Para prolongar la estancia, avisar a la Dirección con tiempo.</li>
+      <li><strong>Plaza no disponible:</strong> el cliente respeta las fechas acordadas o, si es posible, cambia de parcela.</li>
+      <li><strong>Reserva:</strong> el área funciona con reserva; se aconseja definir con atención las fechas de llegada y de salida.</li>
+      <li><strong>Vaciados:</strong> los depósitos de los WC químicos y todas las demás aguas residuales deben vaciarse únicamente en los horarios de apertura y en los pozos previstos del área de camper-service, manteniéndolos limpios para los usuarios siguientes.</li>
+      <li><strong>Pagos:</strong> solo en efectivo, con tarjeta de crédito o de débito, en los horarios de apertura de la oficina.</li>
+      <li><strong>Silencio:</strong> a cualquier hora están prohibidos los comportamientos, las actividades ruidosas y el uso de aparatos que causen molestias.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Coste</h2>
+        <p>20 euros por 24 horas por vehículo, incluidos la energía eléctrica (4A/900W) y la carga/descarga de aguas.</p>
+    <p>Suplementos por 24 horas:</p>
+    <ul>
+      <li>Energía eléctrica 7A (1600W): + 5 euros</li>
+      <li>Energía eléctrica 10A (2200W): + 10 euros</li>
+      <li>Coche o remolque que acompaña al vehículo: + 5 euros</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 2 — Duración de la estancia</h2>
+    <p>Se permite estacionar un máximo de 9 días consecutivos. La gestión se reserva el derecho de permitir una estancia de menor duración por necesidades particulares.</p>
+  </section>
+
+  <section>
+    <h2>Art. 3 — Obligaciones y prohibiciones</h2>
+
+    <h3>Estacionamiento y circulación</h3>
+    <ul>
+      <li>El estacionamiento solo se permite en las parcelas previstas, con las ruedas delanteras orientadas hacia el vial interior.</li>
+      <li>Está prohibida cualquier forma de acampada (art. 185 Decreto Legislativo 285/1992) y el depósito de materiales fuera de los vehículos.</li>
+      <li>Está prohibido ocupar espacio más allá de la delimitación de la parcela asignada, incluso con toldos u otros elementos.</li>
+      <li>Está prohibido estacionar a lo largo del vial interior o de forma que se obstaculice el tránsito de los demás vehículos.</li>
+      <li>Está prohibido estacionar cerca del acceso o de forma que se dificulte la maniobra de entrada o salida.</li>
+      <li>Las bicicletas, motocicletas y ciclomotores solo pueden introducirse a mano. Está prohibido cualquier tipo de deporte dentro del área.</li>
+    </ul>
+
+    <h3>Barbacoa y cocina</h3>
+    <ul>
+      <li>La barbacoa está prohibida en la propia parcela y cerca de otras parcelas. Solo se admite en los espacios indicados por la dirección, salvo en días de viento, y debe vigilarse constantemente.</li>
+      <li>Se puede cocinar al aire libre respetando las normas de seguridad y decoro. Las cocinas y las bombonas de gas solo pueden estar expuestas durante su uso, con extintores bien visibles cerca de los equipos.</li>
+      <li>Quien no respete estas reglas es amonestado y debe recoger todo el equipo.</li>
+    </ul>
+
+    <h3>Animales</h3>
+    <ul>
+      <li>Se admiten perros. Los propietarios los llevan con correa y los acompañan fuera para sus necesidades.</li>
+      <li>Está prohibido dejar sueltos a los perros dentro del área. Los propietarios responden personalmente de los posibles daños a personas o cosas.</li>
+    </ul>
+
+    <h3>Agua y vaciados</h3>
+    <ul>
+      <li>No desperdiciar ni usar indebidamente el agua. El grifo de carga y el de limpieza del pozo de vaciado no deben usarse para lavar la vajilla ni para ducharse.</li>
+      <li>Está terminantemente prohibido vaciar dentro de las parcelas. A quien sea sorprendido se le señala con foto y se le aplica una penalización de 20,00 euros en la cuenta de toda la estancia.</li>
+    </ul>
+
+    <h3>Residuos y decoro</h3>
+    <ul>
+      <li>Está prohibido dejar basura, colillas y objetos voluminosos en las parcelas, en los parterres y en las zonas circundantes.</li>
+      <li>Los residuos se depositan solo de forma separada, en la zona de recogida y sin bolsas transparentes:
+        <ul>
+          <li><strong>Orgánico (fracción húmeda):</strong> carne, pescado, verdura, fruta, servilletas sucias, cápsulas de café y similares. Debe tirarse sin bolsas.</li>
+          <li><strong>Plástico:</strong> envases, recipientes, botellas.</li>
+          <li><strong>Papel y cartón:</strong> periódicos, revistas, libros, briks de bebidas.</li>
+          <li><strong>Vidrio y latas.</strong></li>
+        </ul>
+      </li>
+      <li>No se permite instalar cuerdas o cables para tender ropa, toldos de sombra u otros elementos, ni en la propia parcela ni en las ajenas. Está prohibido atar o anclar cualquier cosa a las plantas o tender cuerdas.</li>
+      <li>Se exige el máximo respeto por el decoro del área.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Art. 4 — Entrada de caravanas</h2>
+    <ol>
+      <li>La gestión puede limitar la entrada de caravanas para optimizar la gestión de la instalación. La entrada solo está garantizada con:
+        <ul>
+          <li>autorización escrita de la gestión (correo electrónico u otra comunicación escrita atribuible a la administración del área);</li>
+          <li>reserva y pago a través del sitio example.com, en la página dedicada.</li>
+        </ul>
+        En su defecto, la gestión puede denegar la entrada.
+      </li>
+      <li>Durante la estancia, la caravana debe permanecer siempre enganchada al vehículo tractor.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Otras prohibiciones, obligaciones y facultades</h2>
+
+    <h3>Prohibiciones</h3>
+    <ul>
+      <li>Cavar hoyos, incluso de pequeño tamaño.</li>
+      <li>Llevarse o dañar materiales y objetos de propiedad municipal.</li>
+      <li>Jugar con balones u objetos arrojadizos.</li>
+      <li>Dejar circular perros sin correa.</li>
+      <li>Lavar y tender la ropa fuera de los vehículos.</li>
+      <li>Transitar y estacionar con vehículos de motor distintos de los autorizados.</li>
+      <li>Permanecer mucho tiempo con el motor encendido.</li>
+      <li>Usar fuera de las autocaravanas televisores, radios u otros aparatos de sonido, o tenerlos dentro a un volumen excesivo, especialmente por la tarde y por la noche.</li>
+      <li>Dejar animales sin vigilancia en la autocaravana de modo que se ponga en riesgo su integridad. El eventual abandono que pueda calificarse como maltrato es comunicado por el Gestor a las Autoridades competentes.</li>
+      <li>Dañar de cualquier modo plantas y zonas verdes.</li>
+      <li>Modificar, alterar o dañar el estado de los lugares, de las instalaciones y de los equipos de las parcelas y de las zonas comunes.</li>
+      <li>Verter cualquier material, líquido o sólido, distinto del permitido por el presente reglamento.</li>
+      <li>Verter residuos orgánicos y aguas limpias, grises y negras en calles y zonas públicas fuera de la instalación de eliminación higiénico-sanitaria del área (art. 185, apdos. 4 y 5, Decreto Legislativo 285/1992). La infracción conlleva la sanción administrativa prevista en el art. 185, apdo. 6.</li>
+    </ul>
+
+    <h3>Obligaciones de los usuarios</h3>
+    <ul>
+      <li>Recoger los excrementos de sus animales de compañía (perros, gatos, conejos, etc.), según lo establecido por el reglamento municipal vigente.</li>
+      <li>Limpiar la parcela ocupada, la zona de carga/descarga de aguas grises y negras y el bloque de servicios, en razón de su uso.</li>
+      <li>Alojar a bordo solo a las personas que viajan en el vehículo, en número no superior a las plazas indicadas en el permiso de circulación.</li>
+      <li>Mantener a los menores bajo la custodia constante de los adultos responsables.</li>
+      <li>Utilizar para la conexión eléctrica cables, empalmes y enchufes conformes a la ley. El uso de la conexión es responsabilidad exclusiva del usuario.</li>
+      <li>Reparar a sus expensas los daños causados a bienes de propiedad municipal.</li>
+      <li>Durante la estancia, usar solo los estabilizadores de serie, siempre que no creen peligro ni estorbo, no ocupen espacio más allá de la parcela asignada y no dañen el pavimento.</li>
+    </ul>
+
+    <h3>Facultades de los usuarios</h3>
+    <ul>
+      <li>Abastecerse de agua y vaciar las aguas residuales en la instalación prevista, según las modalidades indicadas por el gestor.</li>
+      <li>Tomar agua potable de la toma del punto de carga/descarga con tuberías idóneas, conectadas solo durante el tiempo estrictamente necesario para llenar el depósito. Las tuberías no deben obstaculizar la circulación de personas y vehículos ni poner en peligro su seguridad.</li>
+      <li>Usar el agua solo con fines higiénico-sanitarios y alimentarios.</li>
+    </ul>
+
+    <h3>Intervenciones urgentes y retirada</h3>
+    <p>En caso de intervenciones técnicas o de mantenimiento urgentes, o de necesidades acreditadas de seguridad o higiene puestas de manifiesto por las Autoridades competentes, los conductores desplazan con prontitud el vehículo. En caso de negativa o de ausencia del conductor, el vehículo puede ser retirado de oficio, con gastos a cargo del usuario. El usuario no puede formular reclamaciones al Ayuntamiento ni al eventual gestor por las molestias ocasionadas, y se mantienen las obligaciones tarifarias por el período de estancia.</p>
+  </section>
+
+  <section>
+    <h2>Art. 5 — Reservas</h2>
+    <ol>
+      <li>Deben respetarse la fecha y la hora de llegada indicadas en la reserva. Un retraso no comunicado por correo electrónico o WhatsApp antes de la llegada prevista conlleva la cancelación de la reserva, sin derecho a reembolso ni a disfrutar de ella.</li>
+      <li>No es posible acceder al área después del cierre de la recepción, aunque el retraso haya sido comunicado. Del mismo modo, no es posible hacer el check-out antes de la apertura de la misma.</li>
+      <li>El vehículo debe respetar las medidas de longitud indicadas en la reserva, incluidos portabicicletas, portamotos y otros accesorios que aumenten su tamaño. En caso contrario, el derecho a la reserva decae, sin reembolso.</li>
+      <li>Si una cancelación da derecho a reembolso, este se efectúa en la semana siguiente a la fecha de llegada prevista originalmente. Del importe reembolsado se deducen en todo caso los gastos de gestión, hasta un máximo de 2 euros.</li>
+      <li>Al hacer la reserva deben facilitarse un número de teléfono y una dirección de correo electrónico válidos, para poder ser contactado.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Información útil</h2>
+    <ul>
+      <li><strong>Postes eléctricos:</strong> corriente base de 900 W (4 A).</li>
+      <li><strong>Duchas calientes:</strong> con fichas de 1,00 euro, duración 4 minutos. El botón interior detiene el agua pero no el tiempo.</li>
+      <li><strong>Grifos de carga:</strong> agua potable.</li>
+      <li>Los invitados y las personas añadidas deben comunicarse.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Aceptación y advertencias</h2>
+    <div class="info-box">Con la entrada y el estacionamiento en el área se entiende aceptado el presente reglamento.</div>
+    <div class="warn-box">No deje objetos de valor sin vigilancia: el gestor no responde de los posibles daños.</div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Example Camper Area</strong> — Reglamento v112026<br>
+  Para consultas: <a href="mailto:info@example.com">info@example.com</a>
+</footer>
+
+</div>
+<!-- ═══════════════════════════ /ESPAÑOL ═══════════════════════════ -->
+
+<script>
+  (function () {
+    var SUPPORTED = ['it', 'en', 'fr', 'de', 'es'];
+    var TITLES = {
+      it: 'Regolamento — Example Camper Area',
+      en: 'Rules — Example Camper Area',
+      fr: 'Règlement — Example Camper Area',
+      de: 'Platzordnung — Example Camper Area',
+      es: 'Reglamento — Example Camper Area'
+    };
+    var buttons = document.querySelectorAll('[data-set-lang]');
+
+    function setLang(lang) {
+      if (SUPPORTED.indexOf(lang) === -1) lang = 'it';
+      // CSS reacts to this attribute and shows the matching .lang block.
+      document.documentElement.setAttribute('data-lang', lang);
+      // Keep the page-level language and tab title in sync (screen readers, browser UI).
+      document.documentElement.setAttribute('lang', lang);
+      document.title = TITLES[lang];
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-set-lang') === lang ? 'true' : 'false');
+      });
+      window.scrollTo(0, 0);
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); });
+    });
+
+    // Optional deep link: regolamento_112026.html?lang=en. Without it, Italian stays.
+    var requested = new URLSearchParams(window.location.search).get('lang');
+    if (requested && requested !== 'it') setLang(requested);
+  })();
+</script>
+
+</body>
+</html>
